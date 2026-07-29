@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Охота за 6-ками — Clan War Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-main: #6366f1;
+      --card-bg: #ffffff;
+      --btn-yellow: #f59e0b;
+      --btn-yellow-shadow: #b45309;
+      --btn-green: #10b981;
+      --btn-green-shadow: #047857;
+      --btn-purple: #8b5cf6;
+      --btn-purple-shadow: #6d28d9;
+      --btn-red: #ef4444;
+      --btn-red-shadow: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Fredoka', cursive, sans-serif;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background: var(--bg-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 10px;
+      transition: background 0.5s ease;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* ФОНЫ */
+    body.bg-blood { background: #880808; }
+    body.bg-sea { background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%); }
+    body.bg-sunset { background: linear-gradient(180deg, #fb923c 0%, #db2777 50%, #4c1d95 100%); }
+    body.bg-night { background: #090d16; }
+    body.bg-666 { background: radial-gradient(circle, #b91c1c 0%, #000000 100%); }
+    body.bg-gold { background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #78350f 100%); }
+
+    /* ВЕРХНЯЯ ПАНЕЛЬ */
+    .top-bar {
+      position: fixed;
+      top: 10px; left: 10px; right: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      z-index: 10;
+    }
+
+    .badge {
+      background: #fef08a; border: 3px solid #ca8a04;
+      padding: 4px 8px; border-radius: 50px;
+      font-size: 13px; color: #854d0e;
+      box-shadow: 0 4px 0 #a16207;
+      display: flex; align-items: center; gap: 3px; font-weight: bold;
+    }
+    .trophy-badge { background: #fef9c3; border-color: #eab308; color: #a16207; box-shadow: 0 4px 0 #ca8a04; }
+    .gifts-badge { background: #fbcfe8; border-color: #db2777; color: #9d174d; box-shadow: 0 4px 0 #be185d; }
+
+    .help-btn {
+      background: rgba(0,0,0,0.15); border: none; border-radius: 50%;
+      width: 18px; height: 18px; font-size: 11px;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      color: currentColor; font-weight: bold;
+    }
+
+    .shop-btn {
+      background: #3b82f6; border: 3px solid #1e40af; color: white;
+      padding: 6px 12px; border-radius: 50px; font-size: 14px; font-weight: bold;
+      cursor: pointer; box-shadow: 0 4px 0 #1e3a8a;
+    }
+
+    /* НИЖНИЕ КНОПКИ */
+    .bottom-btns {
+      position: fixed; bottom: 15px; left: 10px; right: 10px;
+      display: flex; justify-content: space-between; gap: 5px;
+      z-index: 10; pointer-events: none;
+    }
+
+    .bottom-btn {
+      pointer-events: all; padding: 10px 10px; border-radius: 15px;
+      font-size: 13px; font-weight: bold; cursor: pointer; color: white;
+      transition: transform 0.1s; flex: 1; text-align: center;
+    }
+    .quests-btn { background: #059669; border: 3px solid #047857; box-shadow: 0 5px 0 #065f46; }
+    .clan-btn { background: var(--btn-red); border: 3px solid var(--btn-red-shadow); box-shadow: 0 5px 0 var(--btn-red-shadow); }
+    .event-btn { background: var(--btn-purple); border: 3px solid var(--btn-purple-shadow); box-shadow: 0 5px 0 var(--btn-purple-shadow); animation: pulse-btn 1.5s infinite alternate; }
+
+    @keyframes pulse-btn { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+
+    /* ИГРОВОЙ КОНТЕЙНЕР */
+    .game-container {
+      background: var(--card-bg); border: 5px solid #1e293b; border-radius: 28px;
+      padding: 20px 15px; width: 100%; max-width: 400px;
+      box-shadow: 0 12px 0 #0f172a, 0 20px 25px rgba(0,0,0,0.3);
+      text-align: center; margin-top: 40px; margin-bottom: 50px;
+    }
+
+    h1 { font-size: 24px; color: #1e293b; margin-bottom: 2px; }
+    .subtitle { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+
+    .buffs-container {
+      background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 12px;
+      padding: 6px; margin-bottom: 12px; font-size: 12px; font-weight: bold;
+      color: #475569; display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;
+    }
+    .buff-tag { background: #e0e7ff; color: #3730a3; padding: 2px 8px; border-radius: 8px; border: 1px solid #c7d2fe; }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+    .stat-card { background: #f1f5f9; border: 2px solid #cbd5e1; padding: 8px 4px; border-radius: 14px; box-shadow: 0 3px 0 #94a3b8; }
+    .stat-title { font-size: 10px; color: #64748b; text-transform: uppercase; }
+    .stat-val { font-size: 18px; color: #0f172a; font-weight: bold; }
+
+    /* КУБИКИ */
+    .dice-area { display: flex; justify-content: center; gap: 12px; margin: 18px 0; }
+    .dice {
+      width: 70px; height: 70px; background: #ffffff; border: 4px solid #1e293b;
+      border-radius: 18px; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr);
+      padding: 6px; box-shadow: 0 6px 0 #cbd5e1; transition: all 0.2s;
+    }
+    .dice.bounce { animation: jump 0.4s ease; }
+    .dice.is-six { background: #fef08a; border-color: #ca8a04; box-shadow: 0 6px 0 #a16207; transform: scale(1.05) rotate(-3deg); }
+
+    @keyframes jump {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      50% { transform: translateY(-30px) scale(1.15) rotate(180deg); }
+      100% { transform: translateY(0) scale(1) rotate(360deg); }
+    }
+
+    .dot { background-color: #1e293b; border-radius: 50%; align-self: center; justify-self: center; width: 10px; height: 10px; opacity: 0; }
+    .dice.is-six .dot { background-color: #ca8a04; }
+
+    .dice[data-val="1"] .dot:nth-child(5) { opacity: 1; }
+    .dice[data-val="2"] .dot:nth-child(1), .dice[data-val="2"] .dot:nth-child(9) { opacity: 1; }
+    .dice[data-val="3"] .dot:nth-child(1), .dice[data-val="3"] .dot:nth-child(5), .dice[data-val="3"] .dot:nth-child(9) { opacity: 1; }
+    .dice[data-val="4"] .dot:nth-child(1), .dice[data-val="4"] .dot:nth-child(3), .dice[data-val="4"] .dot:nth-child(7), .dice[data-val="4"] .dot:nth-child(9) { opacity: 1; }
+    .dice[data-val="5"] .dot:nth-child(1), .dice[data-val="5"] .dot:nth-child(3), .dice[data-val="5"] .dot:nth-child(5), .dice[data-val="5"] .dot:nth-child(7), .dice[data-val="5"] .dot:nth-child(9) { opacity: 1; }
+    .dice[data-val="6"] .dot:nth-child(1), .dice[data-val="6"] .dot:nth-child(3), .dice[data-val="6"] .dot:nth-child(4), .dice[data-val="6"] .dot:nth-child(6), .dice[data-val="6"] .dot:nth-child(7), .dice[data-val="6"] .dot:nth-child(9) { opacity: 1; }
+
+    .action-btn {
+      width: 100%; background: var(--btn-yellow); border: 4px solid var(--btn-yellow-shadow);
+      color: white; padding: 16px; border-radius: 20px; font-size: 20px; font-weight: bold;
+      cursor: pointer; box-shadow: 0 8px 0 var(--btn-yellow-shadow); transition: transform 0.1s;
+    }
+    .action-btn:active:not(:disabled) { transform: translateY(5px); box-shadow: 0 3px 0 var(--btn-yellow-shadow); }
+    .msg-box { margin-top: 12px; font-size: 15px; font-weight: bold; color: #475569; min-height: 22px; }
+
+    /* МОДАЛКИ */
+    .modal-overlay {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.6); backdrop-filter: blur(4px);
+      display: flex; justify-content: center; align-items: center;
+      z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+    }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal-content {
+      background: white; border: 5px solid #1e293b; border-radius: 24px;
+      width: 92%; max-width: 380px; max-height: 85vh; overflow-y: auto;
+      padding: 15px; box-shadow: 0 15px 0 #0f172a;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .close-btn {
+      background: #ef4444; border: 3px solid #991b1b; color: white; border-radius: 50%;
+      width: 34px; height: 34px; font-weight: bold; cursor: pointer;
+    }
+
+    .shop-section-title { font-size: 14px; color: #64748b; margin: 12px 0 6px 0; text-align: left; }
+    .item-card {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #f8fafc; border: 2px solid #e2e8f0; padding: 10px;
+      border-radius: 14px; margin-bottom: 8px;
+    }
+    .item-info { text-align: left; font-weight: bold; color: #1e293b; font-size: 13px; }
+    .btn-action {
+      background: var(--btn-green); border: 2px solid var(--btn-green-shadow);
+      color: white; padding: 6px 12px; border-radius: 10px; font-weight: bold;
+      cursor: pointer; font-size: 12px;
+    }
+    .btn-action:disabled { background: #94a3b8; border-color: #64748b; cursor: default; }
+    .btn-action.equipped { background: #3b82f6; border-color: #1d4ed8; }
+
+    /* КЛАН ВАР */
+    .clan-card {
+      background: #f1f5f9; border: 3px solid #cbd5e1; border-radius: 16px; 
+      padding: 12px; margin-bottom: 12px; text-align: center; position: relative; overflow: hidden;
+    }
+    .clan-card.gold { border-color: #fbbf24; background: #fffbeb; }
+    .clan-card.silver { border-color: #94a3b8; background: #f8fafc; }
+    .clan-card.bronze { border-color: #b45309; background: #fef3c7; }
+    
+    .clan-title { font-size: 16px; font-weight: bold; margin-bottom: 4px; color: #1e293b; }
+    .clan-req { font-size: 12px; color: #64748b; margin-bottom: 10px; }
+    
+    .pet-preview-box {
+      background: linear-gradient(180deg, #87CEEB 0%, #E0F6FF 100%);
+      border: 2px solid #cbd5e1; border-radius: 12px;
+      height: 90px; margin: 0 auto 10px auto; display: flex;
+      justify-content: center; align-items: flex-end; padding-bottom: 5px;
+      position: relative; overflow: hidden;
+    }
+    .pet-preview-box::after {
+      content: ''; position: absolute; bottom: 0; left: 0; right: 0;
+      height: 15px; background: #34d399; border-top: 2px solid #059669;
+    }
+    
+    @keyframes pet-bounce { 0% { transform: translateY(0); } 100% { transform: translateY(-4px); } }
+    @keyframes wag-tail { 0% { transform: rotate(0deg); } 100% { transform: rotate(25deg); } }
+    @keyframes dino-arm { 0% { transform: rotate(0deg); } 100% { transform: rotate(-30deg); } }
+    
+    .svg-pet { width: 70px; height: 70px; z-index: 2; animation: pet-bounce 0.6s infinite alternate ease-in-out; }
+    .dog-tail { transform-origin: 20px 60px; animation: wag-tail 0.3s infinite alternate ease-in-out; }
+    .dino-arm { transform-origin: 75px 55px; animation: dino-arm 0.4s infinite alternate ease-in-out; }
+
+    .clan-reward-text { font-size: 13px; font-weight: bold; color: #059669; margin-bottom: 8px; }
+    
+    .btn-claim {
+      background: var(--btn-yellow); border: 2px solid var(--btn-yellow-shadow);
+      color: white; padding: 8px 16px; border-radius: 12px; font-weight: bold; width: 100%;
+    }
+    .btn-claim:disabled { background: #94a3b8; border-color: #64748b; color: #e2e8f0; }
+
+  </style>
+</head>
+<body>
+
+  <!-- Верхняя панель -->
+  <div class="top-bar">
+    <div class="badge trophy-badge">
+      🏆 <span id="trophiesCount">0</span>
+      <button class="help-btn" onclick="showHelp('trophies')">?</button>
+    </div>
+    <div class="badge">
+      🪙 <span id="coinsCount">0</span>
+      <button class="help-btn" onclick="showHelp('coins')">?</button>
+    </div>
+    <div class="badge gifts-badge">
+      🎁 <span id="giftsCount">0</span>
+      <button class="help-btn" onclick="showHelp('gifts')">?</button>
+    </div>
+    <button class="shop-btn" id="openShopBtn">🛒</button>
+  </div>
+
+  <!-- Нижние кнопки -->
+  <div class="bottom-btns">
+    <button class="bottom-btn quests-btn" id="openQuestsBtn">Квесты 📜</button>
+    <button class="bottom-btn clan-btn" id="openClanBtn">Клан Вар ⚔️</button>
+    <button class="bottom-btn event-btn" id="openEventShopBtn">Ивент 🎁</button>
+  </div>
+
+  <!-- Игровой блок -->
+  <div class="game-container">
+    <h1>Охота за 6-ками</h1>
+    <div class="subtitle">Собирай 6-ки и бей рекорды!</div>
+
+    <div class="buffs-container" id="buffsDisplay">Усиления: Нет</div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-title">Очки</div>
+        <div class="stat-val" id="score">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Рекорд</div>
+        <div class="stat-val" id="highScore">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Попытки</div>
+        <div class="stat-val" id="attempts">3</div>
+      </div>
+    </div>
+
+    <div class="dice-area">
+      <div class="dice" id="d1" data-val="6">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="dice" id="d2" data-val="6">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+      <div class="dice" id="d3" data-val="6">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+
+    <button class="action-btn" id="rollBtn">БРОСИТЬ КУБИКИ 🎲</button>
+    <div class="msg-box" id="msg">Бросай кубики!</div>
+  </div>
+
+  <!-- МОДАЛКИ -->
+  <div class="modal-overlay" id="clanModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Клан Вар ⚔️</h2>
+        <button class="close-btn" class="closeModalBtn">✖</button>
+      </div>
+      <div style="font-size:12px; color:#64748b; margin-bottom:12px; text-align:center;">
+        Повышай свой рекорд, чтобы занять призовое место! (Награды выдаются в будущем обновлении)
+      </div>
+      <div id="clanWarList"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="shopModal">
+    <div class="modal-content">
+      <div class="modal-header"><h2>Магазин 🛒</h2><button class="close-btn" class="closeModalBtn">✖</button></div>
+      <div class="shop-section-title">🎨 Фоны</div><div id="bgShopList"></div>
+      <div class="shop-section-title">❤️ Попытки</div><div id="attemptsShopList"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="eventShopModal">
+    <div class="modal-content">
+      <div class="modal-header"><h2>Ивент 🎁</h2><button class="close-btn" class="closeModalBtn">✖</button></div>
+      <div class="shop-section-title">⚡ Усиления за Подарки</div><div id="eventShopList"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="questsModal">
+    <div class="modal-content">
+      <div class="modal-header"><h2>Квесты 📜</h2><button class="close-btn" class="closeModalBtn">✖</button></div>
+      <div style="font-size:12px; color:#64748b; margin-bottom:10px;">Обновляются каждый день!</div><div id="questsList"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="helpModal">
+    <div class="modal-content">
+      <div class="modal-header"><h2 id="helpTitle">Справка</h2><button class="close-btn" class="closeModalBtn">✖</button></div>
+      <div id="helpText" style="font-size: 14px; text-align: left; color:#334155; line-height: 1.5; padding: 10px 0;"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- ЗВУК ---
+    function playDiceSound() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        for (let i = 0; i < 4; i++) {
+          setTimeout(() => {
+            const osc = ctx.createOscillator(); const gain = ctx.createGain();
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(150 + Math.random() * 200, ctx.currentTime);
+            gain.gain.setValueAtTime(0.3, ctx.currentTime); gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.08);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(); osc.stop(ctx.currentTime + 0.08);
+          }, i * 70);
+        }
+      } catch (e) {}
+    }
+
+    // --- ПЕРЕМЕННЫЕ И СОХРАНЕНИЯ ---
+    let score = parseInt(localStorage.getItem('m_current_score')) || 0;
+    let coins = parseInt(localStorage.getItem('m_coins')) || 0;
+    let trophies = parseInt(localStorage.getItem('m_trophies')) || 0;
+    let gifts = parseInt(localStorage.getItem('m_gifts')) || 0;
+    let highScore = parseInt(localStorage.getItem('m_highscore')) || 0;
+    let maxAttempts = parseInt(localStorage.getItem('m_max_attempts')) || 3;
+    let attempts = localStorage.getItem('m_current_attempts') !== null ? parseInt(localStorage.getItem('m_current_attempts')) : maxAttempts;
+    let gameOverPending = JSON.parse(localStorage.getItem('m_game_over_pending')) || false;
+    let isRolling = false;
+
+    let boughtItems = JSON.parse(localStorage.getItem('m_bought_items')) || [];
+    let equippedBg = localStorage.getItem('m_equipped_bg') || 'default';
+    let x2Score = JSON.parse(localStorage.getItem('m_x2_score')) || false;
+    let x2Trophies = JSON.parse(localStorage.getItem('m_x2_trophies')) || false;
+    let x2Gifts = JSON.parse(localStorage.getItem('m_x2_gifts')) || false;
+
+    // Списки товаров
+    const bgItems = [
+      { id: 'bg_blood', name: 'Кровавый 🩸', cost: 20 },
+      { id: 'bg_sea', name: 'Море 🌊', cost: 45 },
+      { id: 'bg_sunset', name: 'Закат 🌅', cost: 100 },
+      { id: 'bg_night', name: 'Ночь 🌙', cost: 345 },
+      { id: 'bg_666', name: 'Фон 666 😈', cost: 666 }
+    ];
+
+    const attemptItems = [
+      { id: 'att_4', name: '+1 попытка (всего 4) ❤️', cost: 25, value: 4 },
+      { id: 'att_5', name: '+2 попытки (всего 5) ❤️', cost: 50, value: 5 },
+      { id: 'att_6', name: '+3 попытки (всего 6) ❤️', cost: 300, value: 6 }
+    ];
+
+    // Квесты
+    const todayStr = new Date().toISOString().slice(0, 10);
+    let lastQuestDate = localStorage.getItem('m_quest_date') || '';
+    let questProgress = JSON.parse(localStorage.getItem('m_quest_progress')) || {
+      q_record: { done: false, claimed: false },
+      q_coins: { spent: 0, done: false, claimed: false },
+      q_sixes: { done: false, claimed: false }
+    };
+
+    if (lastQuestDate !== todayStr) {
+      questProgress = {
+        q_record: { done: false, claimed: false },
+        q_coins: { spent: 0, done: false, claimed: false },
+        q_sixes: { done: false, claimed: false }
+      };
+      localStorage.setItem('m_quest_date', todayStr);
+      localStorage.setItem('m_quest_progress', JSON.stringify(questProgress));
+    }
+
+    // UI Элементы
+    const scoreEl = document.getElementById('score');
+    const highScoreEl = document.getElementById('highScore');
+    const attemptsEl = document.getElementById('attempts');
+    const coinsCountEl = document.getElementById('coinsCount');
+    const trophiesCountEl = document.getElementById('trophiesCount');
+    const giftsCountEl = document.getElementById('giftsCount');
+    const rollBtn = document.getElementById('rollBtn');
+    const msgEl = document.getElementById('msg');
+    const buffsDisplay = document.getElementById('buffsDisplay');
+    const diceEls = [document.getElementById('d1'), document.getElementById('d2'), document.getElementById('d3')];
+
+    function updateUI() {
+      scoreEl.textContent = score;
+      highScoreEl.textContent = highScore;
+      attemptsEl.textContent = `${attempts}/${maxAttempts}`;
+      coinsCountEl.textContent = coins;
+      trophiesCountEl.textContent = trophies;
+      giftsCountEl.textContent = gifts;
+      
+      document.body.className = '';
+      const bgClasses = { 'bg_blood': 'bg-blood', 'bg_sea': 'bg-sea', 'bg_sunset': 'bg-sunset', 'bg_night': 'bg-night', 'bg_666': 'bg-666' };
+      if (bgClasses[equippedBg]) document.body.classList.add(bgClasses[equippedBg]);
+
+      let active = [];
+      if (x2Score) active.push('<span class="buff-tag">x2 Очки</span>');
+      if (x2Trophies) active.push('<span class="buff-tag">x2 Трофеи</span>');
+      if (x2Gifts) active.push('<span class="buff-tag">x2 Подарки</span>');
+      buffsDisplay.innerHTML = active.length > 0 ? `Усиления: ${active.join(' ')}` : `Усиления: Нет`;
+
+      if (gameOverPending) {
+        if (score < 12) rollBtn.textContent = 'МИНУС 5 ТРОФЕЕВ 🔻';
+        else if (score < 30) rollBtn.textContent = 'ЗАБРАТЬ 0 ТРОФЕЕВ 🏆';
+        else rollBtn.textContent = `ЗАБРАТЬ ${x2Trophies ? 20 : 10} ТРОФЕЕВ 🏆`;
+        msgEl.textContent = `Игра окончена! Нажми кнопку ниже.`;
+      }
+    }
+
+    // --- БРОСОК КУБИКОВ ---
+    rollBtn.addEventListener('click', () => {
+      if (isRolling) return;
+
+      if (gameOverPending || attempts <= 0) {
+        if (score < 12) {
+          trophies = Math.max(0, trophies - 5);
+          msgEl.textContent = `Меньше 12 очков! -5 🏆`;
+        } else if (score >= 30) {
+          let gained = x2Trophies ? 20 : 10;
+          trophies += gained;
+          msgEl.textContent = `Победа! +${gained} 🏆`;
+        } else {
+          msgEl.textContent = `Забрано 0 🏆`;
+        }
+        score = 0; attempts = maxAttempts; gameOverPending = false;
+        rollBtn.textContent = 'БРОСИТЬ КУБИКИ 🎲';
+        saveData(); updateUI(); return;
+      }
+
+      isRolling = true; rollBtn.disabled = true; msgEl.textContent = 'Крутим... 🎲'; playDiceSound();
+      diceEls.forEach(d => { d.classList.remove('is-six'); d.classList.add('bounce'); });
+
+      setTimeout(() => {
+        const vals = [Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 1, Math.floor(Math.random() * 6) + 1];
+        let sixes = 0;
+        diceEls.forEach((d, idx) => {
+          d.classList.remove('bounce'); d.setAttribute('data-val', vals[idx]);
+          if (vals[idx] === 6) { sixes++; d.classList.add('is-six'); }
+        });
+
+        if (sixes > 0) {
+          let earnedScore = sixes * 6 * (x2Score ? 2 : 1);
+          score += earnedScore; coins += sixes;
+          let extraMsg = '';
+          if (sixes === 3) {
+            let g = x2Gifts ? 2 : 1;
+            gifts += g;
+            extraMsg = ` 🎆 +${g} ПОДАРКОВ!`;
+            questProgress.q_sixes.done = true;
+          }
+          if (score > highScore) {
+            highScore = score;
+            questProgress.q_record.done = true;
+          }
+          msgEl.textContent = `Ура! +${earnedScore} очков и +${sixes} 🪙!${extraMsg}`;
+        } else {
+          attempts--;
+          if (attempts <= 0) gameOverPending = true;
+          else msgEl.textContent = `Нет шестёрок! ❌ Осталось: ${attempts}`;
+        }
+        saveData(); updateUI(); isRolling = false; rollBtn.disabled = false;
+      }, 400);
+    });
+
+    // --- КЛАН ВАР ---
+    function renderClanWar() {
+      const list = document.getElementById('clanWarList');
+      list.innerHTML = '';
+
+      const dinoSVG = `
+        <svg class="svg-pet" viewBox="0 0 100 100">
+          <g>
+            <path d="M 40 70 L 10 80 L 30 50" fill="#2E8B57" />
+            <polygon points="30,50 25,35 40,45" fill="#FF4500" />
+            <polygon points="45,35 45,20 55,35" fill="#FF4500" />
+            <polygon points="65,30 70,15 75,30" fill="#FF4500" />
+            <rect x="40" y="75" width="12" height="15" rx="4" fill="#1E5938" />
+            <rect x="60" y="75" width="12" height="15" rx="4" fill="#1E5938" />
+            <path d="M 35 75 Q 35 40 50 35 L 70 30 Q 85 30 85 45 L 85 55 Q 85 75 75 75 Z" fill="#2E8B57" />
+            <path d="M 50 75 Q 45 50 65 45 L 75 45 Q 75 75 65 75 Z" fill="#98FB98" opacity="0.6"/>
+            <circle cx="72" cy="40" r="4" fill="#000" /><circle cx="73" cy="39" r="1.5" fill="#fff" />
+            <rect class="dino-arm" x="75" y="55" width="15" height="5" rx="2" fill="#1E5938" />
+          </g>
+        </svg>`;
+
+      const dogSVG = `
+        <svg class="svg-pet" viewBox="0 0 100 100">
+          <g>
+            <path class="dog-tail" d="M 20 60 Q 5 50 10 30" fill="none" stroke="#8B4513" stroke-width="6" stroke-linecap="round"/>
+            <rect x="30" y="70" width="10" height="20" rx="5" fill="#5C3317" />
+            <rect x="60" y="70" width="10" height="20" rx="5" fill="#5C3317" />
+            <rect x="25" y="45" width="50" height="35" rx="15" fill="#8B4513" />
+            <circle cx="75" cy="40" r="22" fill="#8B4513" />
+            <ellipse cx="85" cy="45" rx="12" ry="8" fill="#F4A460" /><circle cx="92" cy="42" r="4" fill="#000" />
+            <circle cx="80" cy="32" r="3" fill="#000" /><circle cx="81" cy="31" r="1" fill="#fff" />
+            <path d="M 65 25 Q 50 40 60 55 Q 70 45 75 25" fill="#5C3317" />
+          </g>
+        </svg>`;
+
+      const tiers = [
+        { place: '🥇 1 Место', req: 1000, img: dinoSVG, text: 'Питомец: Динозавр (Даёт x10 Монет)', style: 'gold' },
+        { place: '🥈 2 Место', req: 500, img: dogSVG, text: 'Питомец: Собака (Даёт x3 Очков)', style: 'silver' },
+        { place: '🥉 3 Место', req: 100, img: '<div style="font-size:45px; z-index:2; animation: pet-bounce 0.8s infinite alternate;">🪙</div>', text: '5000 Монет', style: 'bronze' }
+      ];
+
+      tiers.forEach(t => {
+        const isUnlocked = highScore >= t.req;
+        const statusText = isUnlocked ? '🏆 Требование выполнено!' : `❌ Нужен рекорд ${t.req} (Не хватает ${t.req - highScore})`;
+        
+        list.innerHTML += `
+          <div class="clan-card ${t.style}">
+            <div class="clan-title">${t.place}</div>
+            <div class="clan-req">${statusText}</div>
+            <div class="pet-preview-box">${t.img}</div>
+            <div class="clan-reward-text">Награда: ${t.text}</div>
+            <button class="btn-claim" disabled>Забрать (Скоро!)</button>
+          </div>
+        `;
+      });
+    }
+
+    // --- ИВЕНТ МАГАЗИН (ИСПРАВЛЕННО) ---
+    function renderEventShop() {
+      const eList = document.getElementById('eventShopList');
+      eList.innerHTML = '';
+      const eItems = [
+        { id: 'x2_score', name: 'Икс 2 очков ⚡', cost: 10, state: x2Score },
+        { id: 'x2_trophies', name: 'Икс 2 трофеев 🏆', cost: 50, state: x2Trophies },
+        { id: 'x2_gifts', name: 'Икс 2 подарков 🎁', cost: 25, state: x2Gifts }
+      ];
+
+      eItems.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `
+          <div class="item-info">${item.name}<br><small style="color:#db2777">${item.state ? 'Куплено' : item.cost + ' 🎁'}</small></div>
+          <button class="btn-action" ${item.state || gifts < item.cost ? 'disabled' : ''}>${item.state ? 'Активно' : 'Купить'}</button>`;
+
+        div.querySelector('.btn-action').addEventListener('click', () => {
+          if (!item.state && gifts >= item.cost) {
+            gifts -= item.cost;
+            if (item.id === 'x2_score') x2Score = true;
+            if (item.id === 'x2_trophies') x2Trophies = true;
+            if (item.id === 'x2_gifts') x2Gifts = true;
+            saveData(); renderEventShop(); updateUI();
+          }
+        });
+        eList.appendChild(div);
+      });
+    }
+
+    // --- КВЕСТЫ И ОБЫЧНЫЙ МАГАЗИН ---
+    function renderQuests() {
+      const qList = document.getElementById('questsList');
+      qList.innerHTML = '';
+      const quests = [
+        { id: 'q_record', name: 'Побить рекорд', reward: '+20 🏆, +10 🪙', isDone: questProgress.q_record.done, claimed: questProgress.q_record.claimed, action: () => { trophies += 20; coins += 10; } },
+        { id: 'q_coins', name: `Потратить 100 монет (${questProgress.q_coins.spent}/100)`, reward: '+50 🪙', isDone: questProgress.q_coins.spent >= 100, claimed: questProgress.q_coins.claimed, action: () => { coins += 50; } },
+        { id: 'q_sixes', name: 'Выбить 3 шестёрки (6-6-6)', reward: '+10 🏆, +25 🪙', isDone: questProgress.q_sixes.done, claimed: questProgress.q_sixes.claimed, action: () => { trophies += 10; coins += 25; } }
+      ];
+
+      quests.forEach(q => {
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `
+          <div class="item-info">${q.name}<br><small style="color:#10b981">${q.reward}</small></div>
+          <button class="btn-action" ${!q.isDone || q.claimed ? 'disabled' : ''}>
+            ${q.claimed ? 'Забрано' : q.isDone ? 'Забрать' : 'В процессе'}
+          </button>`;
+
+        div.querySelector('.btn-action').addEventListener('click', () => {
+          if (q.isDone && !q.claimed) {
+            q.action();
+            questProgress[q.id].claimed = true;
+            saveData(); renderQuests(); updateUI();
+          }
+        });
+        qList.appendChild(div);
+      });
+    }
+
+    function renderShop() {
+      const bgList = document.getElementById('bgShopList');
+      bgList.innerHTML = '';
+      bgItems.forEach(item => {
+        const isBought = boughtItems.includes(item.id);
+        const isEquipped = equippedBg === item.id;
+
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `
+          <div class="item-info">${item.name}<br><small style="color:#ca8a04">${isBought ? 'Куплено' : item.cost + ' 🪙'}</small></div>
+          <button class="btn-action ${isEquipped ? 'equipped' : ''}" ${!isBought && coins < item.cost ? 'disabled' : ''}>
+            ${isEquipped ? 'Надето' : isBought ? 'Надеть' : 'Купить'}
+          </button>`;
+
+        div.querySelector('.btn-action').addEventListener('click', () => {
+          if (!isBought && coins >= item.cost) {
+            coins -= item.cost;
+            questProgress.q_coins.spent += item.cost;
+            boughtItems.push(item.id);
+            equippedBg = item.id;
+          } else if (isBought) {
+            equippedBg = item.id;
+          }
+          saveData(); renderShop(); updateUI();
+        });
+        bgList.appendChild(div);
+      });
+
+      const attList = document.getElementById('attemptsShopList');
+      attList.innerHTML = '';
+      attemptItems.forEach(item => {
+        const isBought = boughtItems.includes(item.id);
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        div.innerHTML = `
+          <div class="item-info">${item.name}<br><small style="color:#ca8a04">${isBought ? 'Куплено' : item.cost + ' 🪙'}</small></div>
+          <button class="btn-action" ${isBought || coins < item.cost ? 'disabled' : ''}>${isBought ? 'Куплено' : 'Купить'}</button>`;
+
+        div.querySelector('.btn-action').addEventListener('click', () => {
+          if (!isBought && coins >= item.cost) {
+            coins -= item.cost;
+            questProgress.q_coins.spent += item.cost;
+            boughtItems.push(item.id);
+            if (item.value > maxAttempts) { maxAttempts = item.value; attempts = maxAttempts; }
+            saveData(); renderShop(); updateUI();
+          }
+        });
+        attList.appendChild(div);
+      });
+    }
+
+    function showHelp(type) {
+      const modal = document.getElementById('helpModal');
+      const title = document.getElementById('helpTitle');
+      const text = document.getElementById('helpText');
+
+      if (type === 'trophies') {
+        title.textContent = '🏆 Трофеи';
+        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы продвигаться в игре!';
+      } else if (type === 'coins') {
+        title.textContent = '🪙 Монеты';
+        text.innerHTML = '<b>Как получать:</b><br>За каждую выпавшую шестёрку даётся 1 монета! 🪙<br><br><b>На что тратить:</b><br>В обычном магазине 🛒 на новые фоны и доп. попытки!';
+      } else if (type === 'gifts') {
+        title.textContent = '🎁 Подарки';
+        text.innerHTML = '<b>Как получать:</b><br>Выбей <b>3 шестёрки сразу</b> (6-6-6), чтобы получить 1 подарок 🎁!<br><br><b>На что тратить:</b><br>В Ивент Магазине за них покупаются мощные x2 усиления!';
+      }
+      modal.classList.add('open');
+    }
+
+    function saveData() {
+      localStorage.setItem('m_current_score', score);
+      localStorage.setItem('m_current_attempts', attempts);
+      localStorage.setItem('m_game_over_pending', JSON.stringify(gameOverPending));
+      localStorage.setItem('m_coins', coins);
+      localStorage.setItem('m_trophies', trophies);
+      localStorage.setItem('m_gifts', gifts);
+      localStorage.setItem('m_highscore', highScore);
+      localStorage.setItem('m_max_attempts', maxAttempts);
+      localStorage.setItem('m_bought_items', JSON.stringify(boughtItems));
+      localStorage.setItem('m_equipped_bg', equippedBg);
+      localStorage.setItem('m_x2_score', x2Score);
+      localStorage.setItem('m_x2_trophies', x2Trophies);
+      localStorage.setItem('m_x2_gifts', x2Gifts);
+      localStorage.setItem('m_quest_progress', JSON.stringify(questProgress));
+    }
+
+    // НАЖАТИЯ НА КНОПКИ МЕНЮ (ВСЕ РАБОТАЮТ!)
+    document.getElementById('openClanBtn').addEventListener('click', () => { renderClanWar(); document.getElementById('clanModal').classList.add('open'); });
+    document.getElementById('openShopBtn').addEventListener('click', () => { renderShop(); document.getElementById('shopModal').classList.add('open'); });
+    document.getElementById('openQuestsBtn').addEventListener('click', () => { renderQuests(); document.getElementById('questsModal').classList.add('open'); });
+    document.getElementById('openEventShopBtn').addEventListener('click', () => { renderEventShop(); document.getElementById('eventShopModal').classList.add('open'); });
+
+    // Закрытие всех окон
+    document.querySelectorAll('.closeModalBtn, .modal-overlay').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target === el || e.target.classList.contains('close-btn')) {
+          document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('open'));
+        }
+      });
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
