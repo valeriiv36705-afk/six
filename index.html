@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Охота за 6-ками — Clan War Edition (v0.1)</title>
+  <title>Охота за 6-ками — Clan War Edition (v0.5)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
@@ -49,7 +49,8 @@
     body.bg-sunset { background: linear-gradient(180deg, #fb923c 0%, #db2777 50%, #4c1d95 100%); }
     body.bg-night { background: #090d16; }
     body.bg-666 { background: radial-gradient(circle, #b91c1c 0%, #000000 100%); }
-    body.bg-gold { background: linear-gradient(135deg, #fef08a 0%, #f59e0b 50%, #78350f 100%); }
+    /* Тёмно-золотой фон (не сливается с кубиками) */
+    body.bg-gold { background: radial-gradient(circle, #d97706 0%, #291002 100%); }
 
     /* ВЕРХНЯЯ ПАНЕЛЬ */
     .top-bar {
@@ -172,7 +173,6 @@
     .dice[data-val="6"] .dot:nth-child(1), .dice[data-val="6"] .dot:nth-child(3), .dice[data-val="6"] .dot:nth-child(4), .dice[data-val="6"] .dot:nth-child(6), .dice[data-val="6"] .dot:nth-child(7), .dice[data-val="6"] .dot:nth-child(9) { opacity: 1; }
 
     /* СКИНЫ КУБИКОВ */
-    /* Золотые */
     .dice.skin-gold {
       background: linear-gradient(135deg, #fff7ed 0%, #fef08a 50%, #eab308 100%);
       border: 4px solid #854d0e;
@@ -186,7 +186,6 @@
     }
     .dice.skin-gold.is-six .dot { background-color: #422006; }
 
-    /* Неоновые */
     .dice.skin-neon {
       background: #0f172a;
       border: 4px solid #06b6d4;
@@ -200,7 +199,6 @@
     }
     .dice.skin-neon.is-six .dot { background-color: #ffffff; box-shadow: 0 0 6px #ffffff; }
 
-    /* Демонические */
     .dice.skin-demonic {
       background: linear-gradient(135deg, #180505 0%, #450a0a 100%);
       border: 4px solid #ef4444;
@@ -328,7 +326,7 @@
   <!-- Игровой блок -->
   <div class="game-container">
     <h1>Охота за 6-ками</h1>
-    <div class="subtitle">Собирай 6-ки и бей рекорды! <span class="version-tag">v0.1</span></div>
+    <div class="subtitle">Собирай 6-ки и бей рекорды! <span class="version-tag">v0.5</span></div>
 
     <div class="buffs-container" id="buffsDisplay">Усиления: Нет</div>
 
@@ -457,7 +455,8 @@
       { id: 'bg_sea', name: 'Море 🌊', cost: 45 },
       { id: 'bg_sunset', name: 'Закат 🌅', cost: 100 },
       { id: 'bg_night', name: 'Ночь 🌙', cost: 345 },
-      { id: 'bg_666', name: 'Фон 666 😈', cost: 666 }
+      { id: 'bg_666', name: 'Фон 666 😈', cost: 666 },
+      { id: 'bg_gold', name: 'Тёмное Золото 🏆', cost: 2000 }
     ];
 
     const diceSkinItems = [
@@ -470,7 +469,8 @@
     const attemptItems = [
       { id: 'att_4', name: '+1 попытка (всего 4) ❤️', cost: 25, value: 4 },
       { id: 'att_5', name: '+2 попытки (всего 5) ❤️', cost: 50, value: 5 },
-      { id: 'att_6', name: '+3 попытки (всего 6) ❤️', cost: 300, value: 6 }
+      { id: 'att_6', name: '+3 попытки (всего 6) ❤️', cost: 300, value: 6 },
+      { id: 'att_3500', name: '+1 попытка (Экстра) ❤️', cost: 3500, value: 'extra' }
     ];
 
     // Квесты
@@ -479,14 +479,20 @@
     let questProgress = JSON.parse(localStorage.getItem('m_quest_progress')) || {
       q_record: { done: false, claimed: false },
       q_coins: { spent: 0, done: false, claimed: false },
-      q_sixes: { done: false, claimed: false }
+      q_sixes: { done: false, claimed: false },
+      q_earn_coins: { earned: 0, done: false, claimed: false }
     };
+
+    if (!questProgress.q_earn_coins) {
+      questProgress.q_earn_coins = { earned: 0, done: false, claimed: false };
+    }
 
     if (lastQuestDate !== todayStr) {
       questProgress = {
         q_record: { done: false, claimed: false },
         q_coins: { spent: 0, done: false, claimed: false },
-        q_sixes: { done: false, claimed: false }
+        q_sixes: { done: false, claimed: false },
+        q_earn_coins: { earned: 0, done: false, claimed: false }
       };
       localStorage.setItem('m_quest_date', todayStr);
       localStorage.setItem('m_quest_progress', JSON.stringify(questProgress));
@@ -527,6 +533,20 @@
         alert("🎉 Поздравляем! За 500 трофеев вы получили: +1 попытка и +500 монет!");
         saveData();
       }
+      if (trophies >= 1000 && !localStorage.getItem('reward_1000')) {
+        coins += 700;
+        localStorage.setItem('reward_1000', 'true');
+        alert("🎉 Поздравляем! За 1000 трофеев вы получили: +700 монет!");
+        saveData();
+      }
+      if (trophies >= 10000 && !localStorage.getItem('reward_10000')) {
+        maxAttempts += 1;
+        attempts += 1;
+        coins += 3000;
+        localStorage.setItem('reward_10000', 'true');
+        alert("🎉 Поздравляем! За 10000 трофеев вы получили: +1 попытка и +3000 монет!");
+        saveData();
+      }
     }
 
     function updateUI() {
@@ -540,7 +560,7 @@
       giftsCountEl.textContent = gifts;
       
       document.body.className = '';
-      const bgClasses = { 'bg_blood': 'bg-blood', 'bg_sea': 'bg-sea', 'bg_sunset': 'bg-sunset', 'bg_night': 'bg-night', 'bg_666': 'bg-666' };
+      const bgClasses = { 'bg_blood': 'bg-blood', 'bg_sea': 'bg-sea', 'bg_sunset': 'bg-sunset', 'bg_night': 'bg-night', 'bg_666': 'bg-666', 'bg_gold': 'bg-gold' };
       if (bgClasses[equippedBg]) document.body.classList.add(bgClasses[equippedBg]);
 
       // Применение скинов кубиков
@@ -604,6 +624,15 @@
         if (sixes > 0) {
           let earnedScore = sixes * 6 * (x2Score ? 2 : 1);
           score += earnedScore; coins += sixes;
+
+          // Прогресс квеста "набери +100 монет"
+          if (!questProgress.q_earn_coins.done) {
+            questProgress.q_earn_coins.earned = (questProgress.q_earn_coins.earned || 0) + sixes;
+            if (questProgress.q_earn_coins.earned >= 100) {
+              questProgress.q_earn_coins.done = true;
+            }
+          }
+
           let extraMsg = '';
           if (sixes === 3) {
             let g = x2Gifts ? 2 : 1;
@@ -716,9 +745,12 @@
     function renderQuests() {
       const qList = document.getElementById('questsList');
       qList.innerHTML = '';
+
+      const earnedVal = questProgress.q_earn_coins ? (questProgress.q_earn_coins.earned || 0) : 0;
       const quests = [
         { id: 'q_record', name: 'Побить рекорд', reward: '+20 🏆, +10 🪙', isDone: questProgress.q_record.done, claimed: questProgress.q_record.claimed, action: () => { trophies += 20; coins += 10; } },
         { id: 'q_coins', name: `Потратить 100 монет (${questProgress.q_coins.spent}/100)`, reward: '+50 🪙', isDone: questProgress.q_coins.spent >= 100, claimed: questProgress.q_coins.claimed, action: () => { coins += 50; } },
+        { id: 'q_earn_coins', name: `Набрать +100 монет (${Math.min(100, earnedVal)}/100)`, reward: '+15 🏆, +30 🪙', isDone: questProgress.q_earn_coins.done, claimed: questProgress.q_earn_coins.claimed, action: () => { trophies += 15; coins += 30; } },
         { id: 'q_sixes', name: 'Выбить 3 шестёрки (6-6-6)', reward: '+10 🏆, +25 🪙', isDone: questProgress.q_sixes.done, claimed: questProgress.q_sixes.claimed, action: () => { trophies += 10; coins += 25; } }
       ];
 
@@ -817,7 +849,13 @@
             coins -= item.cost;
             questProgress.q_coins.spent += item.cost;
             boughtItems.push(item.id);
-            if (item.value > maxAttempts) { maxAttempts = item.value; attempts = maxAttempts; }
+            if (item.id === 'att_3500') {
+              maxAttempts += 1;
+              attempts += 1;
+            } else if (typeof item.value === 'number' && item.value > maxAttempts) {
+              maxAttempts = item.value;
+              attempts = maxAttempts;
+            }
             saveData(); renderShop(); updateUI();
           }
         });
@@ -832,7 +870,7 @@
 
       if (type === 'trophies') {
         title.textContent = '🏆 Трофеи';
-        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать бонусы (100, 300 и 500 🏆)!';
+        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 10000 🏆)!';
       } else if (type === 'coins') {
         title.textContent = '🪙 Монеты';
         text.innerHTML = '<b>Как получать:</b><br>За каждую выпавшую шестёрку даётся 1 монета! 🪙<br><br><b>На что тратить:</b><br>В обычном магазине 🛒 на новые фоны, скины кубиков и доп. попытки!';
