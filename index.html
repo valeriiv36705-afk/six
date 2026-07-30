@@ -79,6 +79,12 @@
       color: currentColor; font-weight: bold;
     }
 
+    .tg-btn {
+      background: #0088cc; border: 3px solid #005588; color: white;
+      padding: 6px 10px; border-radius: 50px; font-size: 13px; font-weight: bold;
+      text-decoration: none; box-shadow: 0 4px 0 #003355; display: flex; align-items: center; gap: 4px;
+    }
+
     .shop-btn {
       background: #3b82f6; border: 3px solid #1e40af; color: white;
       padding: 6px 12px; border-radius: 50px; font-size: 14px; font-weight: bold;
@@ -252,6 +258,7 @@
       🎁 <span id="giftsCount">0</span>
       <button class="help-btn" onclick="showHelp('gifts')">?</button>
     </div>
+    <a href="https://t.me/l666loo" target="_blank" class="tg-btn">✈️ TG</a>
     <button class="shop-btn" id="openShopBtn">🛒</button>
   </div>
 
@@ -431,7 +438,34 @@
     const buffsDisplay = document.getElementById('buffsDisplay');
     const diceEls = [document.getElementById('d1'), document.getElementById('d2'), document.getElementById('d3')];
 
+    // --- ПРОВЕРКА НАГРАД ЗА ТРОФЕИ ---
+    function checkTrophyRewards() {
+      if (trophies >= 100 && !localStorage.getItem('reward_100')) {
+        coins += 100;
+        localStorage.setItem('reward_100', 'true');
+        alert("🎉 Поздравляем! За 100 трофеев вы получили: +100 монет!");
+        saveData();
+      }
+      if (trophies >= 300 && !localStorage.getItem('reward_300')) {
+        maxAttempts += 1;
+        attempts += 1;
+        localStorage.setItem('reward_300', 'true');
+        alert("🎉 Поздравляем! За 300 трофеев вы получили: +1 попытка!");
+        saveData();
+      }
+      if (trophies >= 500 && !localStorage.getItem('reward_500')) {
+        maxAttempts += 1;
+        attempts += 1;
+        coins += 500;
+        localStorage.setItem('reward_500', 'true');
+        alert("🎉 Поздравляем! За 500 трофеев вы получили: +1 попытка и +500 монет!");
+        saveData();
+      }
+    }
+
     function updateUI() {
+      checkTrophyRewards();
+
       scoreEl.textContent = score;
       highScoreEl.textContent = highScore;
       attemptsEl.textContent = `${attempts}/${maxAttempts}`;
@@ -569,7 +603,7 @@
       });
     }
 
-    // --- ИВЕНТ МАГАЗИН (ИСПРАВЛЕННО) ---
+    // --- ИВЕНТ МАГАЗИН ---
     function renderEventShop() {
       const eList = document.getElementById('eventShopList');
       eList.innerHTML = '';
@@ -688,7 +722,7 @@
 
       if (type === 'trophies') {
         title.textContent = '🏆 Трофеи';
-        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы продвигаться в игре!';
+        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать бонусы (100, 300 и 500 🏆)!';
       } else if (type === 'coins') {
         title.textContent = '🪙 Монеты';
         text.innerHTML = '<b>Как получать:</b><br>За каждую выпавшую шестёрку даётся 1 монета! 🪙<br><br><b>На что тратить:</b><br>В обычном магазине 🛒 на новые фоны и доп. попытки!';
@@ -716,7 +750,7 @@
       localStorage.setItem('m_quest_progress', JSON.stringify(questProgress));
     }
 
-    // НАЖАТИЯ НА КНОПКИ МЕНЮ (ВСЕ РАБОТАЮТ!)
+    // НАЖАТИЯ НА КНОПКИ МЕНЮ
     document.getElementById('openClanBtn').addEventListener('click', () => { renderClanWar(); document.getElementById('clanModal').classList.add('open'); });
     document.getElementById('openShopBtn').addEventListener('click', () => { renderShop(); document.getElementById('shopModal').classList.add('open'); });
     document.getElementById('openQuestsBtn').addEventListener('click', () => { renderQuests(); document.getElementById('questsModal').classList.add('open'); });
