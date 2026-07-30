@@ -54,41 +54,53 @@
     /* ВЕРХНЯЯ ПАНЕЛЬ */
     .top-bar {
       position: fixed;
-      top: 10px; left: 10px; right: 10px;
+      top: 8px; left: 6px; right: 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       z-index: 10;
+      flex-wrap: nowrap;
     }
 
     .badge {
       background: #fef08a; border: 3px solid #ca8a04;
-      padding: 4px 8px; border-radius: 50px;
-      font-size: 13px; color: #854d0e;
-      box-shadow: 0 4px 0 #a16207;
-      display: flex; align-items: center; gap: 3px; font-weight: bold;
+      padding: 4px 6px; border-radius: 50px;
+      font-size: 12px; color: #854d0e;
+      box-shadow: 0 3px 0 #a16207;
+      display: flex; align-items: center; gap: 2px; font-weight: bold;
+      white-space: nowrap;
     }
-    .trophy-badge { background: #fef9c3; border-color: #eab308; color: #a16207; box-shadow: 0 4px 0 #ca8a04; }
-    .gifts-badge { background: #fbcfe8; border-color: #db2777; color: #9d174d; box-shadow: 0 4px 0 #be185d; }
+    .trophy-badge { background: #fef9c3; border-color: #eab308; color: #a16207; box-shadow: 0 3px 0 #ca8a04; }
+    .gifts-badge { background: #fbcfe8; border-color: #db2777; color: #9d174d; box-shadow: 0 3px 0 #be185d; }
 
     .help-btn {
       background: rgba(0,0,0,0.15); border: none; border-radius: 50%;
-      width: 18px; height: 18px; font-size: 11px;
+      width: 16px; height: 16px; font-size: 10px;
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       color: currentColor; font-weight: bold;
     }
 
     .tg-btn {
       background: #0088cc; border: 3px solid #005588; color: white;
-      padding: 6px 10px; border-radius: 50px; font-size: 13px; font-weight: bold;
-      text-decoration: none; box-shadow: 0 4px 0 #003355; display: flex; align-items: center; gap: 4px;
+      padding: 5px 8px; border-radius: 50px; font-size: 12px; font-weight: bold;
+      text-decoration: none; box-shadow: 0 3px 0 #003355; display: flex; align-items: center; gap: 3px;
+      white-space: nowrap;
     }
 
     .shop-btn {
       background: #3b82f6; border: 3px solid #1e40af; color: white;
-      padding: 6px 12px; border-radius: 50px; font-size: 14px; font-weight: bold;
-      cursor: pointer; box-shadow: 0 4px 0 #1e3a8a;
+      padding: 5px 10px; border-radius: 50px; font-size: 13px; font-weight: bold;
+      cursor: pointer; box-shadow: 0 3px 0 #1e3a8a; white-space: nowrap;
+    }
+
+    /* Адаптация под узкие экраны смартфонов */
+    @media (max-width: 400px) {
+      .top-bar { top: 6px; left: 4px; right: 4px; gap: 2px; }
+      .badge { padding: 3px 4px; font-size: 10px; border-width: 2px; }
+      .help-btn { width: 14px; height: 14px; font-size: 9px; }
+      .tg-btn { padding: 4px 6px; font-size: 10px; border-width: 2px; }
+      .shop-btn { padding: 4px 8px; font-size: 11px; border-width: 2px; }
     }
 
     /* НИЖНИЕ КНОПКИ */
@@ -114,7 +126,7 @@
       background: var(--card-bg); border: 5px solid #1e293b; border-radius: 28px;
       padding: 20px 15px; width: 100%; max-width: 400px;
       box-shadow: 0 12px 0 #0f172a, 0 20px 25px rgba(0,0,0,0.3);
-      text-align: center; margin-top: 40px; margin-bottom: 50px;
+      text-align: center; margin-top: 45px; margin-bottom: 50px;
     }
 
     h1 { font-size: 24px; color: #1e293b; margin-bottom: 2px; }
