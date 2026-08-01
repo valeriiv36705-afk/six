@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Охота за 6-ками — Clan War Edition (v0.6)</title>
+  <title>Охота за 6-ками — Clan War Edition (v0.7)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
@@ -338,7 +338,7 @@
   <!-- Игровой блок -->
   <div class="game-container">
     <h1>Охота за 6-ками</h1>
-    <div class="subtitle">Собирай 6-ки и бей рекорды! <span class="version-tag">v0.6</span></div>
+    <div class="subtitle">Собирай 6-ки и бей рекорды! <span class="version-tag">v0.7</span></div>
 
     <div class="buffs-container" id="buffsDisplay">Усиления: Нет</div>
 
@@ -507,7 +507,7 @@
     const potionItems = [
       { id: 'sp1', name: 'Зелье очков 1 (x2, 20 мин)', cost: 500, type: 'score', mult: 2, time: 20 },
       { id: 'sp2', name: 'Зелье очков 2 (x4, 20 мин)', cost: 2500, type: 'score', mult: 4, time: 20 },
-      { id: 'sp3', name: 'Зелье очков 3 (x8, 20 мин)', cost: 4500, type: 'score', mult: 8, time: 20 },
+      { id: 'sp3', name: 'Зелье очков 3 (x8, 20 мин)', cost: 15000, type: 'score', mult: 8, time: 20 },
       { id: 'tp1', name: 'Зелье трофеев 1 (x2, 20 мин)', cost: 450, type: 'trophy', mult: 2, time: 20 },
       { id: 'tp2', name: 'Зелье трофеев 2 (x4, 20 мин)', cost: 1000, type: 'trophy', mult: 4, time: 20 },
       { id: 'tp3', name: 'Зелье трофеев 3 (x8, 30 мин)', cost: 2500, type: 'trophy', mult: 8, time: 30 }
@@ -629,7 +629,13 @@
       updateBuffsDisplay();
       renderActivePotions();
       
-      if (changed) { saveData(); updateUI(); }
+      if (changed) { 
+        saveData(); 
+        updateUI(); 
+        if (document.getElementById('potionsModal').classList.contains('open')) {
+          renderPotions();
+        }
+      }
     }, 1000);
 
     // --- ПРОВЕРКА НАГРАД ЗА ТРОФЕИ ---
@@ -684,7 +690,10 @@
 
       if (gameOverPending) {
         let currentTrophyMult = (activePotions.trophyEnd > Date.now() ? activePotions.trophyMult : 1);
-        let winTrophies = 10 * (x2Trophies ? 2 : 1) * currentTrophyMult;
+        let baseTrophies = 10;
+        if (score >= 500) baseTrophies = 250;
+        else if (score >= 100) baseTrophies = 50;
+        let winTrophies = baseTrophies * (x2Trophies ? 2 : 1) * currentTrophyMult;
 
         if (score < 12) rollBtn.textContent = 'МИНУС 5 ТРОФЕЕВ 🔻';
         else if (score < 30) rollBtn.textContent = 'ЗАБРАТЬ 0 ТРОФЕЕВ 🏆';
@@ -703,7 +712,10 @@
           msgEl.textContent = `Меньше 12 очков! -5 🏆`;
         } else if (score >= 30) {
           let currentTrophyMult = (activePotions.trophyEnd > Date.now() ? activePotions.trophyMult : 1);
-          let gained = 10 * (x2Trophies ? 2 : 1) * currentTrophyMult;
+          let baseTrophies = 10;
+          if (score >= 500) baseTrophies = 250;
+          else if (score >= 100) baseTrophies = 50;
+          let gained = baseTrophies * (x2Trophies ? 2 : 1) * currentTrophyMult;
           trophies += gained;
           msgEl.textContent = `Победа! +${gained} 🏆`;
         } else {
@@ -845,6 +857,9 @@
       
       renderActivePotions();
       
+      const currentNow = Date.now();
+      const isAnyActive = activePotions.scoreEnd > currentNow || activePotions.trophyEnd > currentNow;
+
       potionItems.forEach(item => {
         const count = potionInventory[item.id] || 0;
         const div = document.createElement('div');
@@ -853,10 +868,17 @@
           <div class="item-info">${item.name}<br>
             <small style="color:#10b981">В инвентаре: ${count} шт.</small>
           </div>
-          <button class="btn-action" ${count <= 0 ? 'disabled' : ''} style="background: var(--btn-pink); border-color: var(--btn-pink-shadow)">Использовать</button>`;
+          <button class="btn-action" ${(count <= 0 || isAnyActive) ? 'disabled' : ''} style="background: var(--btn-pink); border-color: var(--btn-pink-shadow)">
+            ${isAnyActive ? 'Ожидание' : 'Использовать'}
+          </button>`;
         
         div.querySelector('.btn-action').addEventListener('click', () => {
           if (potionInventory[item.id] > 0) {
+            const checkTime = Date.now();
+            if (activePotions.scoreEnd > checkTime || activePotions.trophyEnd > checkTime) {
+                return;
+            }
+
             potionInventory[item.id]--;
             const now = Date.now();
             const durationMs = item.time * 60000;
@@ -1018,7 +1040,7 @@
 
       if (type === 'trophies') {
         title.textContent = '🏆 Трофеи';
-        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 20000 🏆)!';
+        text.innerHTML = '<b>Как получать:</b><br>• 500+ очков $\\rightarrow$ <b>+250🏆</b><br>• 100+ очков $\\rightarrow$ <b>+50🏆</b><br>• 30+ очков $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 20000 🏆)!';
       } else if (type === 'coins') {
         title.textContent = '🪙 Монеты';
         text.innerHTML = '<b>Как получать:</b><br>За каждую выпавшую шестёрку даётся 1 монета! 🪙<br><br><b>На что тратить:</b><br>В магазине 🛒 на зелья, фоны, скины кубиков и доп. попытки!';
