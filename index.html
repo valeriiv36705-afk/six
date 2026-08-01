@@ -654,6 +654,10 @@
         maxAttempts += 1; attempts += 1; coins += 3000; localStorage.setItem('reward_10000', 'true');
         alert("🎉 Поздравляем! За 10000 трофеев вы получили: +1 попытка и +3000 монет!"); saveData();
       }
+      if (trophies >= 20000 && !localStorage.getItem('reward_20000')) {
+        potionInventory.sp3 = (potionInventory.sp3 || 0) + 1; localStorage.setItem('reward_20000', 'true');
+        alert("🎉 Поздравляем! За 20000 трофеев вы получили: Зелье очков 3!"); saveData();
+      }
     }
 
     function updateUI() {
@@ -854,12 +858,29 @@
         div.querySelector('.btn-action').addEventListener('click', () => {
           if (potionInventory[item.id] > 0) {
             potionInventory[item.id]--;
+            const now = Date.now();
+            const durationMs = item.time * 60000;
+
             if (item.type === 'score') {
-              activePotions.scoreMult = item.mult;
-              activePotions.scoreEnd = Date.now() + item.time * 60000;
+              if (activePotions.scoreEnd > now) {
+                // Если зелье уже активно, суммируем оставшееся время + новое время, выбираем наибольший мультипликатор
+                let remainingTime = activePotions.scoreEnd - now;
+                activePotions.scoreEnd = now + remainingTime + durationMs;
+                activePotions.scoreMult = Math.max(activePotions.scoreMult, item.mult);
+              } else {
+                activePotions.scoreMult = item.mult;
+                activePotions.scoreEnd = now + durationMs;
+              }
             } else {
-              activePotions.trophyMult = item.mult;
-              activePotions.trophyEnd = Date.now() + item.time * 60000;
+              if (activePotions.trophyEnd > now) {
+                // Если зелье уже активно, суммируем оставшееся время + новое время, выбираем наибольший мультипликатор
+                let remainingTime = activePotions.trophyEnd - now;
+                activePotions.trophyEnd = now + remainingTime + durationMs;
+                activePotions.trophyMult = Math.max(activePotions.trophyMult, item.mult);
+              } else {
+                activePotions.trophyMult = item.mult;
+                activePotions.trophyEnd = now + durationMs;
+              }
             }
             saveData(); updateUI(); renderPotions();
           }
@@ -875,10 +896,10 @@
 
       const earnedVal = questProgress.q_earn_coins ? (questProgress.q_earn_coins.earned || 0) : 0;
       const quests = [
-        { id: 'q_record', name: 'Побить рекорд', reward: '+20 🏆, +10 🪙', isDone: questProgress.q_record.done, claimed: questProgress.q_record.claimed, action: () => { trophies += 20; coins += 10; } },
-        { id: 'q_coins', name: `Потратить 100 монет (${questProgress.q_coins.spent}/100)`, reward: '+50 🪙', isDone: questProgress.q_coins.spent >= 100, claimed: questProgress.q_coins.claimed, action: () => { coins += 50; } },
-        { id: 'q_earn_coins', name: `Набрать +100 монет (${Math.min(100, earnedVal)}/100)`, reward: '+15 🏆, +30 🪙', isDone: questProgress.q_earn_coins.done, claimed: questProgress.q_earn_coins.claimed, action: () => { trophies += 15; coins += 30; } },
-        { id: 'q_sixes', name: 'Выбить 3 шестёрки (6-6-6)', reward: '+10 🏆, +25 🪙', isDone: questProgress.q_sixes.done, claimed: questProgress.q_sixes.claimed, action: () => { trophies += 10; coins += 25; } }
+        { id: 'q_record', name: 'Побить рекорд', reward: '+100 🏆, +50 🪙', isDone: questProgress.q_record.done, claimed: questProgress.q_record.claimed, action: () => { trophies += 100; coins += 50; } },
+        { id: 'q_coins', name: `Потратить 100 монет (${questProgress.q_coins.spent}/100)`, reward: '+200 🪙', isDone: questProgress.q_coins.spent >= 100, claimed: questProgress.q_coins.claimed, action: () => { coins += 200; } },
+        { id: 'q_earn_coins', name: `Набрать +100 монет (${Math.min(100, earnedVal)}/100)`, reward: '+75 🏆, +150 🪙', isDone: questProgress.q_earn_coins.done, claimed: questProgress.q_earn_coins.claimed, action: () => { trophies += 75; coins += 150; } },
+        { id: 'q_sixes', name: 'Выбить 3 шестёрки (6-6-6)', reward: '+50 🏆, +120 🪙, +1 🎁', isDone: questProgress.q_sixes.done, claimed: questProgress.q_sixes.claimed, action: () => { trophies += 50; coins += 120; gifts += 1; } }
       ];
 
       quests.forEach(q => {
@@ -997,7 +1018,7 @@
 
       if (type === 'trophies') {
         title.textContent = '🏆 Трофеи';
-        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 10000 🏆)!';
+        text.innerHTML = '<b>Как получать:</b><br>• 30+ очков за игру $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 20000 🏆)!';
       } else if (type === 'coins') {
         title.textContent = '🪙 Монеты';
         text.innerHTML = '<b>Как получать:</b><br>За каждую выпавшую шестёрку даётся 1 монета! 🪙<br><br><b>На что тратить:</b><br>В магазине 🛒 на зелья, фоны, скины кубиков и доп. попытки!';
