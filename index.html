@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Охота за 6-ками — Clan War Edition (v0.7)</title>
+  <title>Охота за 6-ками — Clan War Edition (v0.8)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
@@ -52,6 +52,7 @@
     body.bg-night { background: #090d16; }
     body.bg-666 { background: radial-gradient(circle, #b91c1c 0%, #000000 100%); }
     body.bg-gold { background: radial-gradient(circle, #d97706 0%, #291002 100%); }
+    body.bg-neon { background: radial-gradient(circle, #06b6d4 0%, #312e81 100%); }
 
     /* ВЕРХНЯЯ ПАНЕЛЬ */
     .top-bar {
@@ -222,6 +223,40 @@
       box-shadow: 0 6px 0 #450a0a, 0 0 18px #ef4444;
     }
     .dice.skin-demonic.is-six .dot { background-color: #ffffff; box-shadow: 0 0 6px #ffffff; }
+    
+    .dice.skin-silver {
+      background: linear-gradient(135deg, #f8fafc 0%, #cbd5e1 50%, #94a3b8 100%);
+      border: 4px solid #475569;
+      box-shadow: 0 6px 0 #334155;
+    }
+    .dice.skin-silver .dot { background-color: #0f172a; }
+    .dice.skin-silver.is-six {
+      background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 50%, #64748b 100%);
+      border-color: #1e293b;
+      box-shadow: 0 6px 0 #0f172a;
+    }
+    .dice.skin-silver.is-six .dot { background-color: #ffffff; box-shadow: 0 0 4px #ffffff; }
+
+    .dice.skin-rainbow {
+      background: linear-gradient(45deg, #ff0000, #ff7f00, #ffff00, #00ff00, #0000ff, #4b0082, #9400d3);
+      background-size: 200% 200%;
+      animation: rainbow-anim 3s ease infinite;
+      border: 4px solid #ffffff;
+      box-shadow: 0 6px 0 #cbd5e1;
+    }
+    .dice.skin-rainbow .dot { background-color: #ffffff; box-shadow: 0 0 4px rgba(0,0,0,0.5); }
+    .dice.skin-rainbow.is-six {
+      border-color: #fef08a;
+      box-shadow: 0 6px 0 #ca8a04, 0 0 15px #ffff00;
+      transform: scale(1.1) rotate(-3deg);
+    }
+    .dice.skin-rainbow.is-six .dot { background-color: #ffff00; box-shadow: 0 0 8px #ffff00;}
+
+    @keyframes rainbow-anim {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
 
     .action-btn {
       width: 100%; background: var(--btn-yellow); border: 4px solid var(--btn-yellow-shadow);
@@ -324,6 +359,7 @@
       <button class="help-btn" onclick="showHelp('gifts')">?</button>
     </div>
     <a href="https://t.me/l666loo" target="_blank" class="tg-btn">✈️ TG</a>
+    <button class="shop-btn" id="promoBtn" style="background:#8b5cf6; border-color:#6d28d9;">🔑</button>
     <button class="shop-btn" id="openShopBtn">🛒</button>
   </div>
 
@@ -338,7 +374,7 @@
   <!-- Игровой блок -->
   <div class="game-container">
     <h1>Охота за 6-ками</h1>
-    <div class="subtitle">Собирай 6-ки и бей рекорды! <span class="version-tag">v0.7</span></div>
+    <div class="subtitle">Собирай 6-ки и бей рекорды! <span class="version-tag">v0.8</span></div>
 
     <div class="buffs-container" id="buffsDisplay">Усиления: Нет</div>
 
@@ -396,7 +432,6 @@
   <div class="modal-overlay" id="shopModal">
     <div class="modal-content">
       <div class="modal-header"><h2>Магазин 🛒</h2><button class="close-btn closeModalBtn">✖</button></div>
-      <div class="shop-section-title">🧪 Зелья</div><div id="potionShopList"></div>
       <div class="shop-section-title">🎨 Фоны</div><div id="bgShopList"></div>
       <div class="shop-section-title">🎲 Скины кубиков</div><div id="diceSkinShopList"></div>
       <div class="shop-section-title">❤️ Попытки</div><div id="attemptsShopList"></div>
@@ -422,6 +457,12 @@
       <div class="modal-header"><h2>Зелья 🧪</h2><button class="close-btn closeModalBtn">✖</button></div>
       <div id="potionsList">
         <div id="activePotionsContainer"></div>
+        <div class="shop-section-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <span>🛒 Сток зелий</span>
+          <span id="potionStockTimer" style="font-size:11px; color:#ef4444; font-weight:bold;">60с</span>
+        </div>
+        <div id="potionStockList"></div>
+        <div class="shop-section-title">🎒 Инвентарь зелий</div>
         <div id="inventoryPotionsContainer"></div>
       </div>
     </div>
@@ -500,17 +541,26 @@
     let x2Score = JSON.parse(localStorage.getItem('m_x2_score')) || false;
     let x2Trophies = JSON.parse(localStorage.getItem('m_x2_trophies')) || false;
 
-    // ЗЕЛЬЯ
-    let potionInventory = JSON.parse(localStorage.getItem('m_potion_inv')) || { sp1: 0, sp2: 0, sp3: 0, tp1: 0, tp2: 0, tp3: 0 };
-    let activePotions = JSON.parse(localStorage.getItem('m_active_potions')) || { scoreMult: 1, scoreEnd: 0, trophyMult: 1, trophyEnd: 0 };
+    // ЗЕЛЬЯ И СТОК
+    let potionInventory = JSON.parse(localStorage.getItem('m_potion_inv')) || { sp1: 0, sp2: 0, sp3: 0, tp1: 0, tp2: 0, tp3: 0, cp1: 0, cp2: 0, cp3: 0 };
+    if (!potionInventory.hasOwnProperty('cp1')) { potionInventory.cp1 = 0; potionInventory.cp2 = 0; potionInventory.cp3 = 0; }
+    
+    let activePotions = JSON.parse(localStorage.getItem('m_active_potions')) || { scoreMult: 1, scoreEnd: 0, trophyMult: 1, trophyEnd: 0, coinMult: 1, coinEnd: 0 };
+    if (!activePotions.hasOwnProperty('coinEnd')) { activePotions.coinMult = 1; activePotions.coinEnd = 0; }
+    
+    let potionStock = JSON.parse(localStorage.getItem('m_potion_stock')) || [];
+    let potionStockTime = parseInt(localStorage.getItem('m_potion_stock_time')) || 0;
 
     const potionItems = [
-      { id: 'sp1', name: 'Зелье очков 1 (x2, 20 мин)', cost: 500, type: 'score', mult: 2, time: 20 },
-      { id: 'sp2', name: 'Зелье очков 2 (x4, 20 мин)', cost: 2500, type: 'score', mult: 4, time: 20 },
-      { id: 'sp3', name: 'Зелье очков 3 (x8, 20 мин)', cost: 15000, type: 'score', mult: 8, time: 20 },
-      { id: 'tp1', name: 'Зелье трофеев 1 (x2, 20 мин)', cost: 450, type: 'trophy', mult: 2, time: 20 },
-      { id: 'tp2', name: 'Зелье трофеев 2 (x4, 20 мин)', cost: 1000, type: 'trophy', mult: 4, time: 20 },
-      { id: 'tp3', name: 'Зелье трофеев 3 (x8, 30 мин)', cost: 2500, type: 'trophy', mult: 8, time: 30 }
+      { id: 'sp1', name: 'Зелье очков 1 (x2, 20 мин)', cost: 500, type: 'score', mult: 2, time: 20, weight: 40, quality: 'Обычное' },
+      { id: 'sp2', name: 'Зелье очков 2 (x4, 20 мин)', cost: 2500, type: 'score', mult: 4, time: 20, weight: 15, quality: 'Редкое' },
+      { id: 'sp3', name: 'Зелье очков 3 (x8, 20 мин)', cost: 15000, type: 'score', mult: 8, time: 20, weight: 2, quality: 'Легендарное' },
+      { id: 'tp1', name: 'Зелье трофеев 1 (x2, 20 мин)', cost: 450, type: 'trophy', mult: 2, time: 20, weight: 40, quality: 'Обычное' },
+      { id: 'tp2', name: 'Зелье трофеев 2 (x4, 20 мин)', cost: 1000, type: 'trophy', mult: 4, time: 20, weight: 15, quality: 'Редкое' },
+      { id: 'tp3', name: 'Зелье трофеев 3 (x8, 30 мин)', cost: 2500, type: 'trophy', mult: 8, time: 30, weight: 3, quality: 'Легендарное' },
+      { id: 'cp1', name: 'Зелье монет 1 (x2, 20 мин)', cost: 250, type: 'coin', mult: 2, time: 20, weight: 50, quality: 'Обычное' },
+      { id: 'cp2', name: 'Зелье монет 2 (x4, 20 мин)', cost: 1000, type: 'coin', mult: 4, time: 20, weight: 15, quality: 'Редкое' },
+      { id: 'cp3', name: 'Зелье монет 3 (x8, 20 мин)', cost: 2000, type: 'coin', mult: 8, time: 20, weight: 3, quality: 'Легендарное' }
     ];
 
     // Списки товаров
@@ -519,6 +569,7 @@
       { id: 'bg_sea', name: 'Море 🌊', cost: 45 },
       { id: 'bg_sunset', name: 'Закат 🌅', cost: 100 },
       { id: 'bg_night', name: 'Ночь 🌙', cost: 345 },
+      { id: 'bg_neon', name: 'Неоновый ⚡', cost: 450 },
       { id: 'bg_666', name: 'Фон 666 😈', cost: 666 },
       { id: 'bg_gold', name: 'Тёмное Золото 🏆', cost: 2000 }
     ];
@@ -527,7 +578,9 @@
       { id: 'skin_default', name: 'Обычные 🎲', cost: 0 },
       { id: 'skin_gold', name: 'Золотые 🟡', cost: 500 },
       { id: 'skin_neon', name: 'Неоновые ⚡', cost: 750 },
-      { id: 'skin_demonic', name: 'Демонические 😈', cost: 1200 }
+      { id: 'skin_silver', name: 'Серебро ⚪', cost: 800 },
+      { id: 'skin_demonic', name: 'Демонические 😈', cost: 1200 },
+      { id: 'skin_rainbow', name: 'Радуга 🌈', cost: 3500 }
     ];
 
     const attemptItems = [
@@ -574,6 +627,76 @@
     const buffsDisplay = document.getElementById('buffsDisplay');
     const diceEls = [document.getElementById('d1'), document.getElementById('d2'), document.getElementById('d3')];
 
+    // --- ЛОГИКА СТОКА ЗЕЛИЙ (60 СЕКУНД) ---
+    function getRandomPotionId() {
+      const totalWeight = potionItems.reduce((sum, item) => sum + item.weight, 0);
+      let rnd = Math.random() * totalWeight;
+      for (let p of potionItems) {
+        if (rnd < p.weight) return p.id;
+        rnd -= p.weight;
+      }
+      return potionItems[0].id;
+    }
+
+    function refreshPotionStock() {
+      potionStock = [
+        { id: getRandomPotionId(), sold: false },
+        { id: getRandomPotionId(), sold: false },
+        { id: getRandomPotionId(), sold: false }
+      ];
+      potionStockTime = Date.now();
+      saveData();
+    }
+
+    if (!potionStock.length || Date.now() - potionStockTime >= 60000) {
+      refreshPotionStock();
+    }
+
+    function updatePotionStockTimer() {
+      const timerEl = document.getElementById('potionStockTimer');
+      if (!timerEl) return;
+      const remaining = Math.max(0, Math.ceil((60000 - (Date.now() - potionStockTime)) / 1000));
+      timerEl.textContent = `${remaining}с`;
+    }
+
+    function renderPotionStock() {
+      const stockContainer = document.getElementById('potionStockList');
+      if (!stockContainer) return;
+      stockContainer.innerHTML = '';
+
+      potionStock.forEach((slot) => {
+        const item = potionItems.find(p => p.id === slot.id);
+        if (!item) return;
+
+        const div = document.createElement('div');
+        div.className = 'item-card';
+        const qualityColor = item.weight <= 5 ? '#eab308' : (item.weight <= 15 ? '#3b82f6' : '#64748b');
+
+        div.innerHTML = `
+          <div class="item-info">
+            ${item.name} <span style="font-size:10px; color:${qualityColor}">[${item.quality}]</span><br>
+            <small style="color:#ca8a04">${item.cost} 🪙</small>
+          </div>
+          <button class="btn-action" ${slot.sold || coins < item.cost ? 'disabled' : ''} style="background: var(--btn-pink); border-color: var(--btn-pink-shadow)">
+            ${slot.sold ? 'Куплено' : 'Купить'}
+          </button>`;
+
+        div.querySelector('.btn-action').addEventListener('click', () => {
+          if (!slot.sold && coins >= item.cost) {
+            coins -= item.cost;
+            questProgress.q_coins.spent += item.cost;
+            potionInventory[item.id] = (potionInventory[item.id] || 0) + 1;
+            slot.sold = true;
+            saveData();
+            renderPotionStock();
+            renderPotions();
+            updateUI();
+          }
+        });
+        stockContainer.appendChild(div);
+      });
+    }
+
     // --- ФОРМАТИРОВАНИЕ И ТАЙМЕРЫ ЗЕЛИЙ ---
     function formatTime(ms) {
       if (ms <= 0) return '0:00';
@@ -595,6 +718,9 @@
       if (activePotions.trophyEnd > now) {
         active.push(`<span class="buff-tag" style="background:#fce7f3; color:#be185d; border-color:#fbcfe8">Зелье Трофеев x${activePotions.trophyMult} (${formatTime(activePotions.trophyEnd - now)})</span>`);
       }
+      if (activePotions.coinEnd > now) {
+        active.push(`<span class="buff-tag" style="background:#fce7f3; color:#be185d; border-color:#fbcfe8">Зелье Монет x${activePotions.coinMult} (${formatTime(activePotions.coinEnd - now)})</span>`);
+      }
 
       buffsDisplay.innerHTML = active.length > 0 ? `Усиления: ${active.join(' ')}` : `Усиления: Нет`;
     }
@@ -604,10 +730,11 @@
       if (!container) return;
       
       const now = Date.now();
-      if (activePotions.scoreEnd > now || activePotions.trophyEnd > now) {
+      if (activePotions.scoreEnd > now || activePotions.trophyEnd > now || activePotions.coinEnd > now) {
         let activeHtml = '<div style="margin-bottom: 10px; font-size: 13px;"><b>🔥 Активные зелья:</b><br>';
         if (activePotions.scoreEnd > now) activeHtml += `Очки x${activePotions.scoreMult} — <span style="color:#ef4444">${formatTime(activePotions.scoreEnd - now)}</span><br>`;
         if (activePotions.trophyEnd > now) activeHtml += `Трофеи x${activePotions.trophyMult} — <span style="color:#ef4444">${formatTime(activePotions.trophyEnd - now)}</span><br>`;
+        if (activePotions.coinEnd > now) activeHtml += `Монеты x${activePotions.coinMult} — <span style="color:#ef4444">${formatTime(activePotions.coinEnd - now)}</span><br>`;
         activeHtml += '</div><hr style="margin-bottom:10px; border:1px solid #e2e8f0;">';
         container.innerHTML = activeHtml;
       } else {
@@ -625,6 +752,18 @@
       if (activePotions.trophyEnd > 0 && now >= activePotions.trophyEnd) {
           activePotions.trophyEnd = 0; activePotions.trophyMult = 1; changed = true;
       }
+      if (activePotions.coinEnd > 0 && now >= activePotions.coinEnd) {
+          activePotions.coinEnd = 0; activePotions.coinMult = 1; changed = true;
+      }
+
+      // Обновление стока зелий каждые 60 секунд
+      if (!potionStockTime || now - potionStockTime >= 60000) {
+        refreshPotionStock();
+        if (document.getElementById('potionsModal').classList.contains('open')) {
+          renderPotionStock();
+        }
+      }
+      updatePotionStockTimer();
       
       updateBuffsDisplay();
       renderActivePotions();
@@ -677,12 +816,12 @@
       giftsCountEl.textContent = gifts;
       
       document.body.className = '';
-      const bgClasses = { 'bg_blood': 'bg-blood', 'bg_sea': 'bg-sea', 'bg_sunset': 'bg-sunset', 'bg_night': 'bg-night', 'bg_666': 'bg-666', 'bg_gold': 'bg-gold' };
+      const bgClasses = { 'bg_blood': 'bg-blood', 'bg_sea': 'bg-sea', 'bg_sunset': 'bg-sunset', 'bg_night': 'bg-night', 'bg_666': 'bg-666', 'bg_gold': 'bg-gold', 'bg_neon': 'bg-neon' };
       if (bgClasses[equippedBg]) document.body.classList.add(bgClasses[equippedBg]);
 
-      const skinClassMap = { 'skin_gold': 'skin-gold', 'skin_neon': 'skin-neon', 'skin_demonic': 'skin-demonic' };
+      const skinClassMap = { 'skin_gold': 'skin-gold', 'skin_neon': 'skin-neon', 'skin_demonic': 'skin-demonic', 'skin_silver': 'skin-silver', 'skin_rainbow': 'skin-rainbow' };
       diceEls.forEach(d => {
-        d.classList.remove('skin-gold', 'skin-neon', 'skin-demonic');
+        d.classList.remove('skin-gold', 'skin-neon', 'skin-demonic', 'skin-silver', 'skin-rainbow');
         if (skinClassMap[equippedDiceSkin]) d.classList.add(skinClassMap[equippedDiceSkin]);
       });
 
@@ -740,10 +879,19 @@
         if (sixes > 0) {
           let currentScoreMult = (activePotions.scoreEnd > Date.now() ? activePotions.scoreMult : 1);
           let earnedScore = sixes * 6 * (x2Score ? 2 : 1) * currentScoreMult;
-          score += earnedScore; coins += sixes;
+          
+          let currentCoinMult = (activePotions.coinEnd > Date.now() ? activePotions.coinMult : 1);
+          let earnedCoins = 0;
+          if (sixes === 1) earnedCoins = 1;
+          else if (sixes === 2) earnedCoins = 10;
+          else if (sixes === 3) earnedCoins = 50;
+          
+          earnedCoins = earnedCoins * currentCoinMult;
+
+          score += earnedScore; coins += earnedCoins;
 
           if (!questProgress.q_earn_coins.done) {
-            questProgress.q_earn_coins.earned = (questProgress.q_earn_coins.earned || 0) + sixes;
+            questProgress.q_earn_coins.earned = (questProgress.q_earn_coins.earned || 0) + earnedCoins;
             if (questProgress.q_earn_coins.earned >= 100) questProgress.q_earn_coins.done = true;
           }
 
@@ -755,7 +903,7 @@
           if (score > highScore) {
             highScore = score; questProgress.q_record.done = true;
           }
-          msgEl.textContent = `Ура! +${earnedScore} очков и +${sixes} 🪙!${extraMsg}`;
+          msgEl.textContent = `Ура! +${earnedScore} очков и +${earnedCoins} 🪙!${extraMsg}`;
         } else {
           attempts--;
           if (attempts <= 0) gameOverPending = true;
@@ -856,9 +1004,10 @@
       invContainer.innerHTML = '';
       
       renderActivePotions();
+      renderPotionStock();
       
       const currentNow = Date.now();
-      const isAnyActive = activePotions.scoreEnd > currentNow || activePotions.trophyEnd > currentNow;
+      const isAnyActive = activePotions.scoreEnd > currentNow || activePotions.trophyEnd > currentNow || activePotions.coinEnd > currentNow;
 
       potionItems.forEach(item => {
         const count = potionInventory[item.id] || 0;
@@ -875,7 +1024,7 @@
         div.querySelector('.btn-action').addEventListener('click', () => {
           if (potionInventory[item.id] > 0) {
             const checkTime = Date.now();
-            if (activePotions.scoreEnd > checkTime || activePotions.trophyEnd > checkTime) {
+            if (activePotions.scoreEnd > checkTime || activePotions.trophyEnd > checkTime || activePotions.coinEnd > checkTime) {
                 return;
             }
 
@@ -885,7 +1034,6 @@
 
             if (item.type === 'score') {
               if (activePotions.scoreEnd > now) {
-                // Если зелье уже активно, суммируем оставшееся время + новое время, выбираем наибольший мультипликатор
                 let remainingTime = activePotions.scoreEnd - now;
                 activePotions.scoreEnd = now + remainingTime + durationMs;
                 activePotions.scoreMult = Math.max(activePotions.scoreMult, item.mult);
@@ -893,9 +1041,17 @@
                 activePotions.scoreMult = item.mult;
                 activePotions.scoreEnd = now + durationMs;
               }
+            } else if (item.type === 'coin') {
+              if (activePotions.coinEnd > now) {
+                let remainingTime = activePotions.coinEnd - now;
+                activePotions.coinEnd = now + remainingTime + durationMs;
+                activePotions.coinMult = Math.max(activePotions.coinMult, item.mult);
+              } else {
+                activePotions.coinMult = item.mult;
+                activePotions.coinEnd = now + durationMs;
+              }
             } else {
               if (activePotions.trophyEnd > now) {
-                // Если зелье уже активно, суммируем оставшееся время + новое время, выбираем наибольший мультипликатор
                 let remainingTime = activePotions.trophyEnd - now;
                 activePotions.trophyEnd = now + remainingTime + durationMs;
                 activePotions.trophyMult = Math.max(activePotions.trophyMult, item.mult);
@@ -945,26 +1101,6 @@
     }
 
     function renderShop() {
-      // Зелья
-      const potionShopList = document.getElementById('potionShopList');
-      potionShopList.innerHTML = '';
-      potionItems.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'item-card';
-        div.innerHTML = `
-          <div class="item-info">${item.name}<br><small style="color:#ca8a04">${item.cost} 🪙</small></div>
-          <button class="btn-action" ${coins < item.cost ? 'disabled' : ''} style="background: var(--btn-pink); border-color: var(--btn-pink-shadow)">Купить</button>`;
-        div.querySelector('.btn-action').addEventListener('click', () => {
-          if (coins >= item.cost) {
-            coins -= item.cost;
-            questProgress.q_coins.spent += item.cost;
-            potionInventory[item.id] = (potionInventory[item.id] || 0) + 1;
-            saveData(); renderShop(); updateUI();
-          }
-        });
-        potionShopList.appendChild(div);
-      });
-
       // Фоны
       const bgList = document.getElementById('bgShopList');
       bgList.innerHTML = '';
@@ -1043,7 +1179,7 @@
         text.innerHTML = '<b>Как получать:</b><br>• 500+ очков $\\rightarrow$ <b>+250🏆</b><br>• 100+ очков $\\rightarrow$ <b>+50🏆</b><br>• 30+ очков $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 20000 🏆)!';
       } else if (type === 'coins') {
         title.textContent = '🪙 Монеты';
-        text.innerHTML = '<b>Как получать:</b><br>За каждую выпавшую шестёрку даётся 1 монета! 🪙<br><br><b>На что тратить:</b><br>В магазине 🛒 на зелья, фоны, скины кубиков и доп. попытки!';
+        text.innerHTML = '<b>Как получать:</b><br>За 1 шестёрку — 1 монета 🪙<br>За 2 шестёрки (6-6) — 10 монет 🪙!<br>За 3 шестёрки (6-6-6) — 50 монет 🪙!<br><br><b>На что тратить:</b><br>В магазине 🛒 на фоны, скины кубиков и доп. попытки, а также в Стоке Зелий 🧪!';
       } else if (type === 'gifts') {
         title.textContent = '🎁 Подарки';
         text.innerHTML = '<b>Как получать:</b><br>Выбей <b>3 шестёрки сразу</b> (6-6-6), чтобы получить 1 подарок 🎁!<br><br><b>На что тратить:</b><br>В Ивент Магазине за них покупаются мощные x2 усиления!';
@@ -1068,14 +1204,47 @@
       localStorage.setItem('m_quest_progress', JSON.stringify(questProgress));
       localStorage.setItem('m_potion_inv', JSON.stringify(potionInventory));
       localStorage.setItem('m_active_potions', JSON.stringify(activePotions));
+      localStorage.setItem('m_potion_stock', JSON.stringify(potionStock));
+      localStorage.setItem('m_potion_stock_time', potionStockTime);
     }
 
     // НАЖАТИЯ НА КНОПКИ МЕНЮ
+    document.getElementById('promoBtn').addEventListener('click', () => {
+      const code = prompt('Введите промокод:');
+      if (!code) return;
+      const claimedCodeStr = localStorage.getItem('m_claimed_promos') || '[]';
+      let claimedCodes = JSON.parse(claimedCodeStr);
+      
+      if (claimedCodes.includes(code.toLowerCase())) {
+        alert('Этот промокод уже использован!');
+        return;
+      }
+      
+      if (code.toLowerCase() === 'good') {
+        coins += 1000;
+        trophies += 100;
+        claimedCodes.push('good');
+        alert('Промокод "good" активирован! +1000 монет, +100 трофеев');
+      } else if (code.toLowerCase() === 'great') {
+        coins += 500;
+        trophies += 500;
+        claimedCodes.push('great');
+        alert('Промокод "great" активирован! +500 монет, +500 трофеев');
+      } else {
+        alert('Неверный промокод!');
+        return;
+      }
+      
+      localStorage.setItem('m_claimed_promos', JSON.stringify(claimedCodes));
+      saveData();
+      updateUI();
+    });
+
     document.getElementById('openClanBtn').addEventListener('click', () => { renderClanWar(); document.getElementById('clanModal').classList.add('open'); });
     document.getElementById('openShopBtn').addEventListener('click', () => { renderShop(); document.getElementById('shopModal').classList.add('open'); });
     document.getElementById('openQuestsBtn').addEventListener('click', () => { renderQuests(); document.getElementById('questsModal').classList.add('open'); });
     document.getElementById('openEventShopBtn').addEventListener('click', () => { renderEventShop(); document.getElementById('eventShopModal').classList.add('open'); });
-    document.getElementById('openPotionsBtn').addEventListener('click', () => { renderPotions(); document.getElementById('potionsModal').classList.add('open'); });
+    document.getElementById('openPotionsBtn').addEventListener('click', () => { renderPotionStock(); renderPotions(); document.getElementById('potionsModal').classList.add('open'); });
 
     // Закрытие всех окон
     document.querySelectorAll('.closeModalBtn, .modal-overlay').forEach(el => {
