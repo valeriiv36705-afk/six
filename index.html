@@ -459,7 +459,7 @@
         <div id="activePotionsContainer"></div>
         <div class="shop-section-title" style="display:flex; justify-content:space-between; align-items:center;">
           <span>🛒 Сток зелий</span>
-          <span id="potionStockTimer" style="font-size:11px; color:#ef4444; font-weight:bold;">60с</span>
+          <span id="potionStockTimer" style="font-size:11px; color:#ef4444; font-weight:bold;">30с</span>
         </div>
         <div id="potionStockList"></div>
         <div class="shop-section-title">🎒 Инвентарь зелий</div>
@@ -627,10 +627,15 @@
     const buffsDisplay = document.getElementById('buffsDisplay');
     const diceEls = [document.getElementById('d1'), document.getElementById('d2'), document.getElementById('d3')];
 
-    // --- ЛОГИКА СТОКА ЗЕЛИЙ (60 СЕКУНД) ---
-    function getRandomPotionId() {
+    // --- ЛОГИКА СТОКА ЗЕЛИЙ (ГЛОБАЛЬНАЯ СИНХРОНИЗАЦИЯ 30 СЕКУНД) ---
+    function getGlobalSeededRandom(seed) {
+      let x = Math.sin(seed) * 10000;
+      return x - Math.floor(x);
+    }
+
+    function getPotionForSeed(seed) {
       const totalWeight = potionItems.reduce((sum, item) => sum + item.weight, 0);
-      let rnd = Math.random() * totalWeight;
+      let rnd = getGlobalSeededRandom(seed) * totalWeight;
       for (let p of potionItems) {
         if (rnd < p.weight) return p.id;
         rnd -= p.weight;
@@ -638,24 +643,30 @@
       return potionItems[0].id;
     }
 
+    function getCurrentStockWindow() {
+      return Math.floor(Date.now() / 30000); // Окно в 30 секунд
+    }
+
     function refreshPotionStock() {
+      let win = getCurrentStockWindow();
       potionStock = [
-        { id: getRandomPotionId(), sold: false },
-        { id: getRandomPotionId(), sold: false },
-        { id: getRandomPotionId(), sold: false }
+        { id: getPotionForSeed(win * 3), sold: false },
+        { id: getPotionForSeed(win * 3 + 1), sold: false },
+        { id: getPotionForSeed(win * 3 + 2), sold: false }
       ];
-      potionStockTime = Date.now();
+      potionStockTime = win;
       saveData();
     }
 
-    if (!potionStock.length || Date.now() - potionStockTime >= 60000) {
+    if (!potionStock.length || potionStockTime !== getCurrentStockWindow()) {
       refreshPotionStock();
     }
 
     function updatePotionStockTimer() {
       const timerEl = document.getElementById('potionStockTimer');
       if (!timerEl) return;
-      const remaining = Math.max(0, Math.ceil((60000 - (Date.now() - potionStockTime)) / 1000));
+      const nextWindowTime = (getCurrentStockWindow() + 1) * 30000;
+      const remaining = Math.max(0, Math.ceil((nextWindowTime - Date.now()) / 1000));
       timerEl.textContent = `${remaining}с`;
     }
 
@@ -756,8 +767,8 @@
           activePotions.coinEnd = 0; activePotions.coinMult = 1; changed = true;
       }
 
-      // Обновление стока зелий каждые 60 секунд
-      if (!potionStockTime || now - potionStockTime >= 60000) {
+      // Обновление стока зелий каждые 30 секунд (синхронно для всех)
+      if (potionStockTime !== getCurrentStockWindow()) {
         refreshPotionStock();
         if (document.getElementById('potionsModal').classList.contains('open')) {
           renderPotionStock();
@@ -1230,6 +1241,12 @@
         trophies += 500;
         claimedCodes.push('great');
         alert('Промокод "great" активирован! +500 монет, +500 трофеев');
+      } else if (code.toLowerCase() === 'party') {
+        potionInventory.tp3 = (potionInventory.tp3 || 0) + 1;
+        potionInventory.cp3 = (potionInventory.cp3 || 0) + 1;
+        potionInventory.sp3 = (potionInventory.sp3 || 0) + 1;
+        claimedCodes.push('party');
+        alert('Промокод "party" активирован! Получены: Зелье трофеев 3, Зелье монет 3, Зелье очков 3');
       } else {
         alert('Неверный промокод!');
         return;
