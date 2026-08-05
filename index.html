@@ -111,7 +111,7 @@
       .shop-btn { padding: 4px 8px; font-size: 11px; border-width: 2px; }
     }
 
-    /* НИЖНИЕ КНОПКИ (Компактные и по центру, адаптированы под 4 кнопки) */
+    /* НИЖНИЕ КНОПКИ */
     .bottom-btns {
       position: fixed; 
       bottom: 15px; 
@@ -241,6 +241,19 @@
       box-shadow: 0 6px 0 #0f172a;
     }
     .dice.skin-silver.is-six .dot { background-color: #ffffff; box-shadow: 0 0 4px #ffffff; }
+
+    .dice.skin-apple {
+      background: linear-gradient(135deg, #a3e635 0%, #4ade80 50%, #16a34a 100%);
+      border: 4px solid #15803d;
+      box-shadow: 0 6px 0 #166534;
+    }
+    .dice.skin-apple .dot { background-color: #052e16; }
+    .dice.skin-apple.is-six {
+      background: linear-gradient(135deg, #bbf7d0 0%, #22c55e 50%, #15803d 100%);
+      border-color: #14532d;
+      box-shadow: 0 6px 0 #052e16, 0 0 12px #4ade80;
+    }
+    .dice.skin-apple.is-six .dot { background-color: #ffffff; box-shadow: 0 0 4px #ffffff; }
 
     @keyframes rainbow-anim {
       0% { background-position: 0% 50%; }
@@ -532,8 +545,9 @@
     let x2Trophies = JSON.parse(localStorage.getItem('m_x2_trophies')) || false;
 
     // ЗЕЛЬЯ И СТОК
-    let potionInventory = JSON.parse(localStorage.getItem('m_potion_inv')) || { sp1: 0, sp2: 0, sp3: 0, tp1: 0, tp2: 0, tp3: 0, cp1: 0, cp2: 0, cp3: 0 };
+    let potionInventory = JSON.parse(localStorage.getItem('m_potion_inv')) || { sp1: 0, sp2: 0, sp3: 0, sp4: 0, tp1: 0, tp2: 0, tp3: 0, cp1: 0, cp2: 0, cp3: 0 };
     if (!potionInventory.hasOwnProperty('cp1')) { potionInventory.cp1 = 0; potionInventory.cp2 = 0; potionInventory.cp3 = 0; }
+    if (!potionInventory.hasOwnProperty('sp4')) { potionInventory.sp4 = 0; }
     
     let activePotions = JSON.parse(localStorage.getItem('m_active_potions')) || { scoreMult: 1, scoreEnd: 0, trophyMult: 1, trophyEnd: 0, coinMult: 1, coinEnd: 0 };
     if (!activePotions.hasOwnProperty('coinEnd')) { activePotions.coinMult = 1; activePotions.coinEnd = 0; }
@@ -544,13 +558,14 @@
     const potionItems = [
       { id: 'sp1', name: 'Зелье очков 1 (x2, 20 мин)', cost: 500, type: 'score', mult: 2, time: 20, weight: 40, quality: 'Обычное' },
       { id: 'sp2', name: 'Зелье очков 2 (x4, 20 мин)', cost: 2500, type: 'score', mult: 4, time: 20, weight: 15, quality: 'Редкое' },
-      { id: 'sp3', name: 'Зелье очков 3 (x8, 20 мин)', cost: 15000, type: 'score', mult: 8, time: 20, weight: 2, quality: 'Легендарное' },
+      { id: 'sp3', name: 'Зелье очков 3 (x8, 20 мин)', cost: 15000, type: 'score', mult: 8, time: 20, weight: 0.5, quality: 'Легендарное' },
+      { id: 'sp4', name: 'Зелье очков 100 (x100, 5 мин)', cost: 150000, type: 'score', mult: 100, time: 5, weight: 0.0002, quality: 'Секретное' },
       { id: 'tp1', name: 'Зелье трофеев 1 (x2, 20 мин)', cost: 450, type: 'trophy', mult: 2, time: 20, weight: 40, quality: 'Обычное' },
       { id: 'tp2', name: 'Зелье трофеев 2 (x4, 20 мин)', cost: 1000, type: 'trophy', mult: 4, time: 20, weight: 15, quality: 'Редкое' },
-      { id: 'tp3', name: 'Зелье трофеев 3 (x8, 30 мин)', cost: 2500, type: 'trophy', mult: 8, time: 30, weight: 3, quality: 'Легендарное' },
+      { id: 'tp3', name: 'Зелье трофеев 3 (x8, 30 мин)', cost: 2500, type: 'trophy', mult: 8, time: 30, weight: 0.5, quality: 'Легендарное' },
       { id: 'cp1', name: 'Зелье монет 1 (x2, 20 мин)', cost: 250, type: 'coin', mult: 2, time: 20, weight: 50, quality: 'Обычное' },
       { id: 'cp2', name: 'Зелье монет 2 (x4, 20 мин)', cost: 1000, type: 'coin', mult: 4, time: 20, weight: 15, quality: 'Редкое' },
-      { id: 'cp3', name: 'Зелье монет 3 (x8, 20 мин)', cost: 2000, type: 'coin', mult: 8, time: 20, weight: 3, quality: 'Легендарное' }
+      { id: 'cp3', name: 'Зелье монет 3 (x8, 20 мин)', cost: 13000, type: 'coin', mult: 8, time: 20, weight: 0.5, quality: 'Легендарное' }
     ];
 
     // Списки товаров
@@ -570,7 +585,8 @@
       { id: 'skin_gold', name: 'Золотые 🟡', cost: 500 },
       { id: 'skin_neon', name: 'Неоновые ⚡', cost: 750 },
       { id: 'skin_silver', name: 'Серебро ⚪', cost: 800 },
-      { id: 'skin_demonic', name: 'Демонические 😈', cost: 1200 }
+      { id: 'skin_demonic', name: 'Демонические 😈', cost: 1200 },
+      { id: 'skin_apple', name: 'Зелёное яблоко 🍏', cost: 6000 }
     ];
 
     const attemptItems = [
@@ -587,11 +603,15 @@
       q_record: { done: false, claimed: false },
       q_coins: { spent: 0, done: false, claimed: false },
       q_sixes: { done: false, claimed: false },
-      q_earn_coins: { earned: 0, done: false, claimed: false }
+      q_earn_coins: { earned: 0, done: false, claimed: false },
+      q_play_time: { timeSpent: 0, done: false, claimed: false }
     };
 
     if (!questProgress.q_earn_coins) {
       questProgress.q_earn_coins = { earned: 0, done: false, claimed: false };
+    }
+    if (!questProgress.q_play_time) {
+      questProgress.q_play_time = { timeSpent: 0, done: false, claimed: false };
     }
 
     if (lastQuestDate !== todayStr) {
@@ -599,7 +619,8 @@
         q_record: { done: false, claimed: false },
         q_coins: { spent: 0, done: false, claimed: false },
         q_sixes: { done: false, claimed: false },
-        q_earn_coins: { earned: 0, done: false, claimed: false }
+        q_earn_coins: { earned: 0, done: false, claimed: false },
+        q_play_time: { timeSpent: 0, done: false, claimed: false }
       };
       localStorage.setItem('m_quest_date', todayStr);
       localStorage.setItem('m_quest_progress', JSON.stringify(questProgress));
@@ -671,7 +692,7 @@
 
         const div = document.createElement('div');
         div.className = 'item-card';
-        const qualityColor = item.weight <= 5 ? '#eab308' : (item.weight <= 15 ? '#3b82f6' : '#64748b');
+        const qualityColor = item.weight <= 0.01 ? '#dc2626' : (item.weight <= 1 ? '#eab308' : (item.weight <= 15 ? '#3b82f6' : '#64748b'));
 
         div.innerHTML = `
           <div class="item-info">
@@ -746,6 +767,15 @@
     setInterval(() => {
       const now = Date.now();
       let changed = false;
+
+      // Выполнение квеста на время игры (10 минут = 600 сек)
+      if (!questProgress.q_play_time.done) {
+        questProgress.q_play_time.timeSpent = (questProgress.q_play_time.timeSpent || 0) + 1;
+        if (questProgress.q_play_time.timeSpent >= 600) {
+          questProgress.q_play_time.done = true;
+          changed = true;
+        }
+      }
       
       if (activePotions.scoreEnd > 0 && now >= activePotions.scoreEnd) {
           activePotions.scoreEnd = 0; activePotions.scoreMult = 1; changed = true;
@@ -774,6 +804,9 @@
         updateUI(); 
         if (document.getElementById('potionsModal').classList.contains('open')) {
           renderPotions();
+        }
+        if (document.getElementById('questsModal').classList.contains('open')) {
+          renderQuests();
         }
       }
     }, 1000);
@@ -804,6 +837,10 @@
         potionInventory.sp3 = (potionInventory.sp3 || 0) + 1; localStorage.setItem('reward_20000', 'true');
         alert("🎉 Поздравляем! За 20000 трофеев вы получили: Зелье очков 3!"); saveData();
       }
+      if (trophies >= 50000 && !localStorage.getItem('reward_50000')) {
+        coins += 10000; localStorage.setItem('reward_50000', 'true');
+        alert("🎉 Поздравляем! За 50000 трофеев вы получили: +10000 монет!"); saveData();
+      }
     }
 
     function updateUI() {
@@ -820,9 +857,9 @@
       const bgClasses = { 'bg_blood': 'bg-blood', 'bg_sea': 'bg-sea', 'bg_sunset': 'bg-sunset', 'bg_night': 'bg-night', 'bg_666': 'bg-666', 'bg_gold': 'bg-gold', 'bg_neon': 'bg-neon', 'bg_rainbow': 'bg-rainbow' };
       if (bgClasses[equippedBg]) document.body.classList.add(bgClasses[equippedBg]);
 
-      const skinClassMap = { 'skin_gold': 'skin-gold', 'skin_neon': 'skin-neon', 'skin_demonic': 'skin-demonic', 'skin_silver': 'skin-silver' };
+      const skinClassMap = { 'skin_gold': 'skin-gold', 'skin_neon': 'skin-neon', 'skin_demonic': 'skin-demonic', 'skin_silver': 'skin-silver', 'skin_apple': 'skin-apple' };
       diceEls.forEach(d => {
-        d.classList.remove('skin-gold', 'skin-neon', 'skin-demonic', 'skin-silver');
+        d.classList.remove('skin-gold', 'skin-neon', 'skin-demonic', 'skin-silver', 'skin-apple');
         if (skinClassMap[equippedDiceSkin]) d.classList.add(skinClassMap[equippedDiceSkin]);
       });
 
@@ -1074,10 +1111,14 @@
       qList.innerHTML = '';
 
       const earnedVal = questProgress.q_earn_coins ? (questProgress.q_earn_coins.earned || 0) : 0;
+      const timeSpentSec = questProgress.q_play_time ? (questProgress.q_play_time.timeSpent || 0) : 0;
+      const timeMin = Math.min(10, Math.floor(timeSpentSec / 60));
+
       const quests = [
         { id: 'q_record', name: 'Побить рекорд', reward: '+100 🏆, +50 🪙', isDone: questProgress.q_record.done, claimed: questProgress.q_record.claimed, action: () => { trophies += 100; coins += 50; } },
         { id: 'q_coins', name: `Потратить 100 монет (${questProgress.q_coins.spent}/100)`, reward: '+200 🪙', isDone: questProgress.q_coins.spent >= 100, claimed: questProgress.q_coins.claimed, action: () => { coins += 200; } },
         { id: 'q_earn_coins', name: `Набрать +100 монет (${Math.min(100, earnedVal)}/100)`, reward: '+75 🏆, +150 🪙', isDone: questProgress.q_earn_coins.done, claimed: questProgress.q_earn_coins.claimed, action: () => { trophies += 75; coins += 150; } },
+        { id: 'q_play_time', name: `Играть 10 минут (${timeMin}/10 мин)`, reward: '+50 🏆, +500 🪙', isDone: questProgress.q_play_time.done, claimed: questProgress.q_play_time.claimed, action: () => { trophies += 50; coins += 500; } },
         { id: 'q_sixes', name: 'Выбить 3 шестёрки (6-6-6)', reward: '+50 🏆, +120 🪙, +1 🎁', isDone: questProgress.q_sixes.done, claimed: questProgress.q_sixes.claimed, action: () => { trophies += 50; coins += 120; gifts += 1; } }
       ];
 
@@ -1177,7 +1218,7 @@
 
       if (type === 'trophies') {
         title.textContent = '🏆 Трофеи';
-        text.innerHTML = '<b>Как получать:</b><br>• 500+ очков $\\rightarrow$ <b>+250🏆</b><br>• 100+ очков $\\rightarrow$ <b>+50🏆</b><br>• 30+ очков $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 20000 🏆)!';
+        text.innerHTML = '<b>Как получать:</b><br>• 500+ очков $\\rightarrow$ <b>+250🏆</b><br>• 100+ очков $\\rightarrow$ <b>+50🏆</b><br>• 30+ очков $\\rightarrow$ <b>+10🏆</b><br>• От 12 до 29 очков $\\rightarrow$ <b>0🏆</b><br>• Меньше 12 очков $\\rightarrow$ <b>-5🏆</b><br><br>Собирай трофеи, чтобы получать супер-бонусы (от 100 до 50000 🏆)!';
       } else if (type === 'coins') {
         title.textContent = '🪙 Монеты';
         text.innerHTML = '<b>Как получать:</b><br>За 1 шестёрку — 1 монета 🪙<br>За 2 шестёрки (6-6) — 10 монет 🪙!<br>За 3 шестёрки (6-6-6) — 50 монет 🪙!<br><br><b>На что тратить:</b><br>В магазине 🛒 на фоны, скины кубиков и доп. попытки, а также в Стоке Зелий 🧪!';
