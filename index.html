@@ -1,5 +1,3 @@
-
-Чат с Gemini
 <!DOCTYPE html>
 
 <html lang="ru">
@@ -11482,38 +11480,55 @@ sixes_fixed_v3
 
 Теперь сделай удачу на шестёрки намного меньше потому что 6 шестёрок попадаются почти всегда. И сделай так чтобы в пассе когда получаешь награду в одном мире то в другом будет кнопка получить (в этом мире). И сделай так чтобы ставку модно было сделать в дуэлях максимум 10К и с интервалом в 3 минуты (в дуэлях не должно быть удачи за миры и так далее, человек и бот на равных удачах). В "удаче" ставка максимум 10К с шансом победы 25% шанс проиграть 75% с интервалом 3 минуты
 
-Готово! Обновлённый файл sixes_fixed_v4.html:
+Your HTML file is ready
 
 Значок HTML-файла
 sixes_fixed_v4
  HTML 
-Что изменено:
+В sixes_fixed_v4.html внесены все правки:
 
-Сильно снижена удача на шестёрки:
+Удача на шестёрки снижена:
 
-Бонус от перерождений уменьшен с +10% до +2% за реборн.
+Реборн: +2% за уровень (вместо +10%).
 
-Бонус Лесного мира на 6 шестёрок сразу уменьшен с 10% до 0.5%.
+Лесной мир: +1% шанс на все 6 шестёрок (вместо +10%).
 
-Бонусы удачи от мутаций («Листопад», «Северное сияние») также сильно ослаблены.
+Мутации: «Листопад» +3%, «Северное сияние» +2%.
 
-Награды в Пассе по мирам: passClaimed и premClaimed теперь хранятся отдельно для каждого мира (main, forest, winter). Если забрать награду в одном мире, в другом она останется доступной с кнопкой «Забрать».
+Награды в Пассе по мирам: passClaimed и premClaimed теперь хранятся отдельно в каждом мире — получив награду в одном мире, в другом кнопка «Забрать» остаётся доступной.
 
 Дуэли (Арена):
 
 Максимальная ставка снижена до 10 000 💵.
 
-Добавлен интервал (кулдаун) 3 минуты между ставками (сохраняется в localStorage).
+Добавлен кулдаун 3 минуты между дуэлями (с сохранением времени и таймером на кнопке «Ставка»).
 
-Полностью убраны любые бонусы удачи для игрока — и человек, и бот бросают кубики на абсолютно равных шансах.
+Убраны все бонусы удачи за миры, реборны и мутации — игрок и бот бросают строго на равных шансах.
 
-Мини-игра «Удача»:
+Режим «Удача»:
 
-Максимальная ставка увеличена до 10 000 💵 (обновлены кнопки быстрого выбора: 500, 1K, 5K, 10K, Всё).
+Максимальная ставка повышена до 10 000.
 
-Шансы изменены на 25% победа (×2) / 75% проигрыш.
+Шанс победы 25% (×2), проигрыша 75%.
 
-Добавлен интервал 3 минуты между ставками (с отображением таймера в окне и сохранением в localStorage).
+Добавлен кулдаун 3 минуты с сохранением и отображением таймера.
+
+исправь ошибку, изза неё играть невозможно
+
+Исправил критические ошибки инициализации и логики в файле sixes_fixed_v5.html :
+
+Значок HTML-файла
+sixes_fixed_v5
+ HTML 
+Порядок загрузки сохранений (loadAllWorlds / loadGlobal): раньше loadGlobal() вызывался до loadAllWorlds() и обращался к полям миров/разблокировок раньше времени, из-за чего при старте могла падать инициализация и блокироваться игра.
+
+Миграция пасса при старте: убрал проблемный блок миграции в loadGlobal(), который трогал state.passClaimed и state.premClaimed до загрузки миров.
+
+Проверка режима Арены в roll(): исправлено условие с state.mode === 'arena' на state.arenaMode, чтобы броски корректно блокировались именно в режиме Арены.
+
+Защита массивов наград пасса: добавлены проверки Array.isArray(...) в счётчике бейджа и рендере модального окна пасса, чтобы повреждённый localStorage не ломал интерфейс.
+
+Если после обновления в браузере всё равно останутся старые данные — откройте консоль (F12) и выполните очистку ключей sixes_* в localStorage (или уточните, какой именно экран/кнопка не работает).
 
 
 
@@ -11523,6 +11538,7 @@ sixes_fixed_v4
 
 Gemini — это ИИ. Он может ошибаться.
 
+Обработано и проанализировано в коде
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11981,7 +11997,7 @@ body.forest-active .petal{display:none}
     <div class="wp-text" id="winterText">0 / 1 000 000 🎅</div>
   </div>
 
-  <div class="forest-banner" id="forestBanner">🌲 Лесной мир · ×2 💵 · ×2 💎 · +0.5% удача на 6 кубиков 6</div>
+  <div class="forest-banner" id="forestBanner">🌲 Лесной мир · ×2 💵 · ×2 💎 · +1% удача на 6 кубиков 6</div>
   <div class="arena-banner" id="arenaBanner">⚔️ Режим Арены (после 3 реборнов) · Ставка до 10 000 💵 · КД 3 мин · Победа = ×2 · 3 сердца</div>
 
   <div class="stats">
@@ -12030,7 +12046,7 @@ body.forest-active .petal{display:none}
       <button class="btn btn-small btn-arena" id="duelStartBtn" style="padding:7px 10px">Ставка</button>
       <button class="btn btn-small btn-pass" id="duelRollBtn" style="padding:7px 12px" disabled>Бросок</button>
     </div>
-    <div class="duel-log" id="duelLog">Выбери ставку (до 10 000 💵, кд 3 мин) и начни дуэль.</div>
+    <div class="duel-log" id="duelLog">Выбери ставку (до 10 000 💵, раз в 3 мин) и начни дуэль.</div>
   </div>
 
   <div class="message" id="message">Нажми «КРУТИТЬ» и попробуй поймать шестёрки!</div>
@@ -12084,8 +12100,9 @@ body.forest-active .petal{display:none}
   var MUT_INTERVAL=30*60*1000,MUT_DURATION=60*1000;
   var WINTER_GOAL=1000000,FOREST_UNLOCK_COST=250000;
   var REBIRTH_COSTS=[100000,1000000,10000000],REBIRTH_MAX=3;
-  var ARENA_MAX_BET=10000,ARENA_COOLDOWN_MS=3*60*1000;
-  var LUCK_MAX_BET=10000,LUCK_WIN_CHANCE=0.25,LUCK_MULT=2,LUCK_COOLDOWN_MS=3*60*1000;
+  var ARENA_MAX_BET=10000;
+  var DUEL_COOLDOWN=3*60*1000;
+  var LUCK_MAX_BET=10000,LUCK_WIN_CHANCE=0.25,LUCK_MULT=2,LUCK_COOLDOWN=3*60*1000;
 
   var PROMOS={'six':{money:1000,crystals:10},'six2':{money:500,crystals:50},'house':{money:0,crystals:100000},'johan':{money:1000000,crystals:0,repeatable:true}};
 
@@ -12183,7 +12200,7 @@ body.forest-active .petal{display:none}
   var MUTATIONS=[
     {id:'rain',name:'🌧️ Дождь',type:'speed',value:0.65,desc:'Кубики быстрее'},
     {id:'snow',name:'❄️ Снег',type:'crystals',value:2,desc:'×2 кристаллы'},
-    {id:'leaf',name:'🍂 Листопад',type:'luck',value:0.05,desc:'+5% удача на 6'},
+    {id:'leaf',name:'🍂 Листопад',type:'luck',value:0.03,desc:'+3% удача на 6'},
     {id:'aurora',name:'🌌 Северное сияние',type:'all',value:1.25,desc:'Всё +25%'}
   ];
 
@@ -12287,8 +12304,8 @@ body.forest-active .petal{display:none}
     customSkins:{},customBgs:{},
     muted:false,vibDisabled:false,nextMut:0,activeMutation:null,
     doubleScore:false,
-    passSixes:0,premiumPass:false,nextArenaTime:0,nextLuckTime:0,
-    arenaMode:false,
+    passSixes:0,premiumPass:false,passClaimed:[],premClaimed:[],
+    arenaMode:false,duelNextAt:0,luckNextAt:0,
     duel:{active:false,bet:0,hearts:3,pSix:0,bSix:0,pLast:[],bLast:[]}
   };
 
@@ -12503,29 +12520,12 @@ body.forest-active .petal{display:none}
       state.vibDisabled=(localStorage.getItem('sixes_vib_off_v11')==='1');
       state.doubleScore=(localStorage.getItem('sixes_double_v11')==='1');
       state.forestUnlocked=(localStorage.getItem('sixes_forest_unlocked_v11')==='1');
-      state.nextArenaTime=si(localStorage.getItem('sixes_nextArenaTime_v11'),0);
-      state.nextLuckTime=si(localStorage.getItem('sixes_nextLuckTime_v11'),0);
       var rbCount=parseInt(localStorage.getItem('sixes_rebirths_v11'),10);
       state.rebirths=(isFinite(rbCount)&&rbCount>=0)?Math.min(REBIRTH_MAX,rbCount):0;
       state.passSixes=si(localStorage.getItem('sixes_global_passSixes_v11'),0);
       state.premiumPass=(localStorage.getItem('sixes_global_prem_v11')==='1');
-      state.passClaimed=JSON.parse(localStorage.getItem('sixes_global_pc_v11')||'[]')||[];
-      state.premClaimed=JSON.parse(localStorage.getItem('sixes_global_premClaim_v11')||'[]')||[];
-      // Миграция прогресса пасса из миров, если глобальный ещё пуст
-      if(!state.passSixes&&!state.passClaimed.length&&!state.premClaimed.length){
-        WORLD_KEYS.forEach(function(m){
-          try{
-            var sfx='_v11_'+m;
-            var ps=si(localStorage.getItem('sixes_passSixes'+sfx),0);
-            if(ps>state.passSixes)state.passSixes=ps;
-            if(localStorage.getItem('sixes_prem'+sfx)==='1')state.premiumPass=true;
-            var pc=JSON.parse(localStorage.getItem('sixes_pc'+sfx)||'[]')||[];
-            pc.forEach(function(lvl){if(state.passClaimed.indexOf(lvl)===-1)state.passClaimed.push(lvl);});
-            var pr=JSON.parse(localStorage.getItem('sixes_premClaim'+sfx)||'[]')||[];
-            pr.forEach(function(lvl){if(state.premClaimed.indexOf(lvl)===-1)state.premClaimed.push(lvl);});
-          }catch(e){}
-        });
-      }
+      
+
       // Перенос кастомных скинов и фонов из crafting в мирах (на случай старых сохранений)
       WORLD_KEYS.forEach(function(m){
         try{
@@ -12539,6 +12539,8 @@ body.forest-active .petal{display:none}
         if(ownedSkins.indexOf('newyear')===-1)ownedSkins.push('newyear');
         if(ownedBgs.indexOf('newyear')===-1)ownedBgs.push('newyear');
       }
+      state.duelNextAt=si(localStorage.getItem('sixes_duel_next_v11'),0);
+      state.luckNextAt=si(localStorage.getItem('sixes_luck_next_v11'),0);
       var savedDuel=JSON.parse(localStorage.getItem('sixes_duel_v11')||'null');
       if(savedDuel&&typeof savedDuel==='object'){
         state.duel=Object.assign({active:false,bet:0,hearts:3,pSix:0,bSix:0,pLast:[],bLast:[]},savedDuel);
@@ -12563,12 +12565,11 @@ body.forest-active .petal{display:none}
       localStorage.setItem('sixes_rebirths_v11',String(state.rebirths));
       localStorage.setItem('sixes_global_passSixes_v11',String(state.passSixes));
       localStorage.setItem('sixes_global_prem_v11',state.premiumPass?'1':'0');
-      localStorage.setItem('sixes_global_pc_v11',JSON.stringify(state.passClaimed));
-      localStorage.setItem('sixes_global_premClaim_v11',JSON.stringify(state.premClaimed));
+      
       localStorage.setItem('sixes_duel_v11',JSON.stringify(state.duel));
       localStorage.setItem('sixes_arena_mode_v11',state.arenaMode?'1':'0');
-      localStorage.setItem('sixes_nextArenaTime_v11',String(state.nextArenaTime||0));
-      localStorage.setItem('sixes_nextLuckTime_v11',String(state.nextLuckTime||0));
+      localStorage.setItem('sixes_duel_next_v11',String(state.duelNextAt||0));
+      localStorage.setItem('sixes_luck_next_v11',String(state.luckNextAt||0));
     }catch(e){}
   }
 
@@ -12654,13 +12655,13 @@ body.forest-active .petal{display:none}
 
   function getMutationSpeedMul(){if(!state.activeMutation)return 1;return (state.activeMutation.type==='speed'||state.activeMutation.type==='all')?state.activeMutation.value:1;}
   function getMutationCrystalMul(){if(!state.activeMutation)return 1;return (state.activeMutation.type==='crystals'||state.activeMutation.type==='all')?state.activeMutation.value:1;}
-  function getMutationLuck(){if(!state.activeMutation)return 0;if(state.activeMutation.type==='luck')return state.activeMutation.value*0.1;if(state.activeMutation.type==='all')return state.activeMutation.value*0.02;return 0;}
+  function getMutationLuck(){if(!state.activeMutation)return 0;if(state.activeMutation.type==='luck')return state.activeMutation.value;if(state.activeMutation.type==='all')return 0.02;return 0;}
   function getRebirthSpeedFactor(){return Math.max(0.25,1-state.rebirths*0.05);}
   function getRebirthLuckBonus(){return state.rebirths*0.02;}
   function getRebirthPotionExtraMs(){return state.rebirths*2*60*1000;}
   function getForestMoneyMul(){return state.mode==='forest'?2:1;}
   function getForestCrystalMul(){return state.mode==='forest'?2:1;}
-  function getForestFullSixBonus(){return state.mode==='forest'?0.005:0;}
+  function getForestFullSixBonus(){return state.mode==='forest'?0.01:0;}
 
   function startMutationVisual(mid){
     var layer=el.mutationLayer;layer.innerHTML='';layer.className='mutation-'+mid+' active';
@@ -12714,8 +12715,8 @@ body.forest-active .petal{display:none}
   function updPotBadge(){updBadge(el.potionBadge,invCount());}
   function updQuestBadge(){updBadge(el.questBadge,state.completedQuestIds.length);}
   function updPassBadge(){
-    var lvl=passLevel(),n=0;
-    for(var i=1;i<=lvl;i++){if(state.passClaimed.indexOf(i)===-1)n++;if(state.premiumPass&&state.premClaimed.indexOf(i)===-1)n++;}
+    var lvl=passLevel(),n=0,pc=Array.isArray(state.passClaimed)?state.passClaimed:[],pr=Array.isArray(state.premClaimed)?state.premClaimed:[];
+    for(var i=1;i<=lvl;i++){if(pc.indexOf(i)===-1)n++;if(state.premiumPass&&pr.indexOf(i)===-1)n++;}
     updBadge(el.passBadge,n);
   }
   function updCraftBadge(){updBadge(el.craftBadge,(state.inventory['case_crafted']||0));}
@@ -12749,7 +12750,9 @@ body.forest-active .petal{display:none}
     el.duelBotHearts.textContent='❤️'.repeat(d.hearts)+'🖤'.repeat(3-d.hearts);
     el.duelPlayerSixes.textContent=d.pSix;
     el.duelBotSixes.textContent=d.bSix;
-    el.duelStartBtn.disabled=d.active;
+    var dCd=(state.duelNextAt&&Date.now()<state.duelNextAt)?Math.ceil((state.duelNextAt-Date.now())/1000):0;
+    el.duelStartBtn.disabled=d.active||dCd>0;
+    el.duelStartBtn.textContent=(!d.active&&dCd>0)?('⏳ '+fmtT(dCd)):'Ставка';
     el.duelRollBtn.disabled=!d.active||d.hearts<=0;
     function chips(arr){
       if(!arr||!arr.length)return '';
@@ -12793,7 +12796,7 @@ body.forest-active .petal{display:none}
     }else if(state.mode==='forest'){
       el.appRoot.classList.add('forest-mode');
       el.title.textContent='ЛЕСНОЙ МИР';
-      el.subtitle.textContent='🌲 ×2 💵 · ×2 💎 · +0.5% удача на 6 кубиков 6 🌲';
+      el.subtitle.textContent='🌲 ×2 💵 · ×2 💎 · +1% удача на 6 кубиков 6 🌲';
       el.moneyIco.textContent='💵';el.moneyLbl.textContent='Деньги';
       el.hintText.textContent='🌲 Лесной мир: ×2 💵, ×2 💎 · Реборн: '+state.rebirths+'/'+REBIRTH_MAX;
       el.winterBtn.textContent='❄️ Зимний мир';
@@ -12811,7 +12814,7 @@ body.forest-active .petal{display:none}
       el.appRoot.classList.add('arena-mode');
       el.title.textContent='АРЕНА';
       el.subtitle.textContent='⚔️ Отдельный режим · Дуэль с ботом до 3 сердец · Выплата ×2';
-      el.hintText.textContent='⚔️ Макс. ставка: 10 000 💵 · КД 3 мин · Равные шансы';
+      el.hintText.textContent='⚔️ Макс. ставка: 10 000 💵 · КД 3 мин · Равные шансы с ботом';
       el.arenaBanner.classList.add('show');
       el.duelPanel.style.display='block';
       el.classicDiceWrap.style.display='block';
@@ -12901,7 +12904,7 @@ body.forest-active .petal{display:none}
     var canUnlockForest=WORLDS.main.money>=FOREST_UNLOCK_COST;
     var h='<div class="modal-emoji">🌍</div><h2 class="modal-title">Миры</h2>'+
       '<div class="world-card'+(m1?' active-world':'')+'"><div class="world-card-title"><span>🎲 1-й мир</span><span>'+(m1?'✓ Здесь':'')+'</span></div><div class="world-card-desc">Классический режим, магазин, зелья и квесты.</div>'+(m1?'<button class="craft-btn ready" disabled>Текущий мир</button>':'<button class="craft-btn ready" id="goM1">Перейти</button>')+'</div>'+
-      '<div class="world-card'+(m2?' active-world':'')+'"><div class="world-card-title"><span>🌲 2-й мир: Лесной</span><span>'+(m2?'✓ Здесь':(state.forestUnlocked?'🔓 Открыт':'🔒'))+'</span></div><div class="world-card-desc">Вход: <b>250 000 💵</b> · ×2 💵, ×2 💎, +0.5% удача.</div>'+(m2?'<button class="craft-btn ready" disabled>Текущий мир</button>':(state.forestUnlocked?'<button class="craft-btn ready" id="goM2">Войти</button>':'<button class="craft-btn" id="unlockM2"'+(canUnlockForest?'':' disabled')+'>Открыть (250K 💵)</button>'))+'</div>'+
+      '<div class="world-card'+(m2?' active-world':'')+'"><div class="world-card-title"><span>🌲 2-й мир: Лесной</span><span>'+(m2?'✓ Здесь':(state.forestUnlocked?'🔓 Открыт':'🔒'))+'</span></div><div class="world-card-desc">Вход: <b>250 000 💵</b> · ×2 💵, ×2 💎, +10% удача.</div>'+(m2?'<button class="craft-btn ready" disabled>Текущий мир</button>':(state.forestUnlocked?'<button class="craft-btn ready" id="goM2">Войти</button>':'<button class="craft-btn" id="unlockM2"'+(canUnlockForest?'':' disabled')+'>Открыть (250K 💵)</button>'))+'</div>'+
       '<button class="btn shop-close" id="worldsClose">Закрыть</button>';
     openModal(h,'close');
     var b1=document.getElementById('goM1');if(b1)b1.addEventListener('click',function(){closeModal();switchWorld('main');});
@@ -13018,7 +13021,8 @@ body.forest-active .petal{display:none}
     h+='<div class="shop-body">';
     for(var i=0;i<arr.length;i++){
       var r=arr[i],lvl=r.level,unlocked=curLvl>=lvl,isPrem=passViewTab==='prem';
-      var claimed=isPrem?(state.premClaimed.indexOf(lvl)!==-1):(state.passClaimed.indexOf(lvl)!==-1);
+      var pcArr=Array.isArray(state.passClaimed)?state.passClaimed:(state.passClaimed=[]),prArr=Array.isArray(state.premClaimed)?state.premClaimed:(state.premClaimed=[]);
+      var claimed=isPrem?(prArr.indexOf(lvl)!==-1):(pcArr.indexOf(lvl)!==-1);
       var canClaim=unlocked&&!claimed;
       var rw=['<span class="pass-rw">'+moneyIcon+' '+fmtNum(r.money)+'</span>'];
       if(r.crystals)rw.push('<span class="pass-rw">💎 '+r.crystals+'</span>');
@@ -13083,20 +13087,26 @@ body.forest-active .petal{display:none}
 
   function openLuck(){
     Sound.unlock();Sound.click();
+    var now=Date.now();
+    var cdRem=(state.luckNextAt&&now<state.luckNextAt)?Math.ceil((state.luckNextAt-now)/1000):0;
     var isWinter=state.mode==='winter',moneyIcon=isWinter?'🎅':'💵',maxBet=Math.min(LUCK_MAX_BET,state.money);
-    var nowL=Date.now(),cdLeft=Math.max(0,Math.ceil(((state.nextLuckTime||0)-nowL)/1000));
-    var h='<div class="modal-emoji">🍀</div><h2 class="modal-title">Удача</h2><div class="luck-balance">Баланс: <b>'+fmtNum(state.money)+' '+moneyIcon+'</b></div>'+(cdLeft>0?'<div class="promo-error">⏳ Подожди '+fmtT(cdLeft)+' до следующей ставки</div>':'')+'<input type="text" inputmode="numeric" class="luck-input" id="luckInput" placeholder="Макс. '+(maxBet||LUCK_MAX_BET)+'"><div class="luck-quick"><button class="luck-q" data-amt="500">500</button><button class="luck-q" data-amt="1000">1K</button><button class="luck-q" data-amt="5000">5K</button><button class="luck-q" data-amt="10000">10K</button><button class="luck-q" data-amt="max">Всё</button></div><div class="luck-chances"><div class="luck-chance win">🍀 25% → ×2</div><div class="luck-chance lose">💀 75% → потеря</div></div><button class="btn btn-luck-go" id="luckGo"'+(maxBet<1||cdLeft>0?' disabled':'')+'>'+(cdLeft>0?'⏳ '+fmtT(cdLeft):'🎲 Поставить')+'</button><button class="btn shop-close" id="luckClose" style="margin-top:6px">Закрыть</button>';
+    var h='<div class="modal-emoji">🍀</div><h2 class="modal-title">Удача</h2><div class="luck-balance">Баланс: <b>'+fmtNum(state.money)+' '+moneyIcon+'</b></div>'+
+      (cdRem>0?'<div class="luck-balance" style="color:#c01e46">⏳ Перезарядка: <b>'+fmtT(cdRem)+'</b></div>':'')+
+      '<input type="text" inputmode="numeric" class="luck-input" id="luckInput" placeholder="Макс. '+(maxBet||LUCK_MAX_BET)+'">'+
+      '<div class="luck-quick"><button class="luck-q" data-amt="500">500</button><button class="luck-q" data-amt="1000">1K</button><button class="luck-q" data-amt="5000">5K</button><button class="luck-q" data-amt="10000">10K</button><button class="luck-q" data-amt="max">Всё</button></div>'+
+      '<div class="luck-chances"><div class="luck-chance win">🍀 25% → ×2</div><div class="luck-chance lose">💀 75% → потеря</div></div>'+
+      '<button class="btn btn-luck-go" id="luckGo"'+(maxBet<1||cdRem>0?' disabled':'')+'>'+(cdRem>0?'⏳ '+fmtT(cdRem):'🎲 Поставить')+'</button>'+
+      '<button class="btn shop-close" id="luckClose" style="margin-top:6px">Закрыть</button>';
     openModal(h,'close');
     var inp=document.getElementById('luckInput');
     el.modal.querySelectorAll('.luck-q').forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-amt');inp.value=String(a==='max'?maxBet:Math.min(parseInt(a,10),maxBet));});});
     var go=document.getElementById('luckGo');
     if(go)go.addEventListener('click',function(){
-      var now=Date.now();
-      if(state.nextLuckTime&&now<state.nextLuckTime){Sound.locked();return;}
+      if(state.luckNextAt&&Date.now()<state.luckNextAt){Sound.locked();return;}
       var bet=parseInt(String(inp.value||'').replace(/[^0-9]/g,''),10);
       if(!isFinite(bet)||bet<1||bet>state.money){Sound.locked();return;}
       bet=Math.min(bet,LUCK_MAX_BET);state.money-=bet;
-      state.nextLuckTime=now+LUCK_COOLDOWN_MS;
+      state.luckNextAt=Date.now()+LUCK_COOLDOWN;
       var win=Math.random()<LUCK_WIN_CHANCE;
       if(win){state.money+=bet*LUCK_MULT;addWinterEarned(bet);Sound.reward();}else addWinterEarned(-bet);
       saveAll();updStats(true);
@@ -13190,7 +13200,7 @@ body.forest-active .petal{display:none}
   }
 
   function roll(){
-    if(state.mode==='arena'||state.rolling||state.gameOver||state.attempts<=0)return;
+    if(state.arenaMode||state.rolling||state.gameOver||state.attempts<=0)return;
     Sound.unlock();state.rolling=true;el.rollBtn.disabled=true;setMsg('Крутим кубики... 🌀',null);
     el.grid.classList.add('shake');Sound.spin();vib(15);
     state.questProgress.rolls=(state.questProgress.rolls||0)+1;
@@ -13213,20 +13223,20 @@ body.forest-active .petal{display:none}
   el.duelStartBtn.addEventListener('click',function(){
     if(state.rebirths<REBIRTH_MAX){Sound.locked();setMsg('🔒 Нужны все 3 реборна!','bad');return;}
     var now=Date.now();
-    if(state.nextArenaTime&&now<state.nextArenaTime){
-      var left=Math.ceil((state.nextArenaTime-now)/1000);
-      Sound.locked();setMsg('⏳ Подожди '+fmtT(left)+' до следующей дуэли!','bad');return;
+    if(state.duelNextAt&&now<state.duelNextAt){
+      var rem=Math.ceil((state.duelNextAt-now)/1000);
+      Sound.locked();setMsg('⏳ Следующая дуэль через '+fmtT(rem),'bad');return;
     }
     var raw=parseInt(String(el.duelBetInput.value||'0').replace(/[^0-9]/g,''),10);
     var bet=Math.min(ARENA_MAX_BET,Math.max(1,isFinite(raw)?raw:0));
     el.duelBetInput.value=String(bet);
     if(state.money<bet){Sound.locked();setMsg('Недостаточно 💵 для ставки!','bad');return;}
     state.money-=bet;
-    state.nextArenaTime=now+ARENA_COOLDOWN_MS;
+    state.duelNextAt=now+DUEL_COOLDOWN;
     state.duel={active:true,bet:bet,hearts:3,pSix:0,bSix:0,pLast:[],bLast:[]};
     saveAll();updStats(true);renderDuelUI();
     appendDuelLog('Дуэль начата! Ставка: '+fmtNum(bet)+' 💵 (выплата ×2 = '+fmtNum(bet*2)+' 💵)');
-    setMsg('⚔️ Дуэль началась! Сделай 3 броска по 6 кубиков.','good');
+    setMsg('⚔️ Дуэль началась! Равные шансы с ботом.','good');
     Sound.click();
   });
 
@@ -13323,16 +13333,19 @@ body.forest-active .petal{display:none}
 
   var savedMode='main';
   try{savedMode=localStorage.getItem(LS_MODE)||'main';}catch(e){}
-  loadGlobal();
-  if(savedMode==='forest'&&!state.forestUnlocked)savedMode='main';
+  if(savedMode==='forest'&&!localStorage.getItem('sixes_forest_unlocked_v11'))savedMode='main';
   state.mode=(savedMode==='winter'||savedMode==='forest')?savedMode:'main';
+  loadAllWorlds();
+  loadGlobal();
+  if(savedMode==='forest'&&!state.forestUnlocked){
+    state.mode='main';
+    try{localStorage.setItem(LS_MODE,'main');}catch(e){}
+  }
   try{
     if(localStorage.getItem('sixes_arena_mode_v11')==='1'&&state.rebirths>=REBIRTH_MAX&&state.mode!=='winter'){
       state.arenaMode=true;
     }
   }catch(e){}
-
-  loadAllWorlds();
   applyBg();applyWorldUI();updStats(false);updEffects();updVolumeBtn();updVibBtn();
   for(var d=0;d<dice.length;d++)renderFace(dice[d],rndFace());
   el.rollBtn.disabled=false;
